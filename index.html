@@ -1,0 +1,2084 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EDU SMART AI – Generator Perangkat Pembelajaran SMPN 10 Pasuruan</title>
+  
+  <!-- Tailwind CSS & Inter Font -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Chart.js for Interactive Dashboard Analytics -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              navy: '#0f172a',
+              dark: '#1e293b',
+              blue: '#1d4ed8',
+              accent: '#7c3aed',
+              light: '#f8fafc',
+              border: '#e2e8f0'
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Styling & Print View Configuration */
+    body { font-family: 'Inter', sans-serif; background-color: #f1f5f9; }
+    .glass-card { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); }
+    .custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scrollbar::-webkit-scrollbar-track { background: #f1f5f9; }
+    .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+    /* Print styling standard for Indonesian Educational Documents */
+    @media print {
+      body * { visibility: hidden; }
+      #printArea, #printArea * { visibility: visible; }
+      #printArea {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        margin: 0;
+        padding: 20mm;
+        background: white;
+        color: black;
+      }
+      .no-print { display: none !important; }
+    }
+
+    /* Document editor styling */
+    #documentCanvas table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 12px 0;
+    }
+    #documentCanvas th, #documentCanvas td {
+      border: 1px solid #334155;
+      padding: 8px 12px;
+      font-size: 13.5px;
+    }
+    #documentCanvas th {
+      background-color: #f1f5f9;
+      font-weight: 600;
+    }
+    #documentCanvas h1, #documentCanvas h2, #documentCanvas h3 {
+      color: #0f172a;
+      font-weight: 700;
+      margin-top: 14px;
+      margin-bottom: 8px;
+    }
+    #documentCanvas ul, #documentCanvas ol {
+      padding-left: 24px;
+      margin: 8px 0;
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col custom-scrollbar">
+
+  <!-- ==================== TOP NAVIGATION / APP HEADER ==================== -->
+  <header class="bg-brand-navy text-white sticky top-0 z-50 shadow-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      
+      <!-- Brand & Mobile Toggle -->
+      <div class="flex items-center space-x-3">
+        <button id="mobileMenuBtn" class="lg:hidden text-slate-300 hover:text-white p-2 rounded-lg focus:outline-none">
+          <i class="fa-solid fa-bars text-xl"></i>
+        </button>
+        <div class="flex items-center space-x-3 cursor-pointer" onclick="navigateTo('dashboard')">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-600 to-purple-600 flex items-center justify-center shadow-lg">
+            <i class="fa-solid fa-graduation-cap text-white text-lg"></i>
+          </div>
+          <div>
+            <span class="font-extrabold text-lg tracking-tight text-white flex items-center gap-1.5">
+              EDU SMART <span class="text-xs bg-purple-600 text-white px-2 py-0.5 rounded-full font-semibold uppercase">AI</span>
+            </span>
+            <p class="text-[11px] text-slate-300 font-medium hidden sm:block">SMP Negeri 10 Pasuruan</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Actions, School Identity Badge & User Profile -->
+      <div class="flex items-center space-x-4">
+        <!-- API Status Indicator -->
+        <div id="apiStatusBadge" class="hidden sm:flex items-center gap-2 px-3 py-1 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-300 border border-emerald-500/30">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span>Gemini AI Siap</span>
+        </div>
+
+        <!-- Current User Info -->
+        <div class="flex items-center space-x-3 pl-3 border-l border-slate-700">
+          <div class="text-right hidden md:block">
+            <p id="navUserName" class="text-sm font-semibold text-white">Drs. Bambang Wijaya, M.Pd</p>
+            <p id="navUserRole" class="text-xs text-purple-300 font-medium">Guru Matematika • SMPN 10</p>
+          </div>
+          <div class="relative group">
+            <button id="userDropdownBtn" class="w-10 h-10 rounded-full bg-gradient-to-r from-blue-500 to-indigo-600 flex items-center justify-center text-white font-bold ring-2 ring-purple-400/50 shadow">
+              <span id="navUserInitial">BW</span>
+            </button>
+            <!-- Dropdown Menu -->
+            <div class="absolute right-0 mt-2 w-52 bg-white text-slate-800 rounded-xl shadow-2xl border border-slate-100 hidden group-hover:block transition-all py-1.5 z-50">
+              <div class="px-4 py-2 border-b border-slate-100">
+                <p class="text-xs text-slate-400 font-medium">Masuk Sebagai:</p>
+                <p id="dropdownUserRoleLabel" class="text-sm font-bold text-slate-700">GURU</p>
+              </div>
+              <button onclick="toggleUserRole()" class="w-full text-left px-4 py-2 text-sm hover:bg-slate-50 flex items-center gap-2 text-indigo-600 font-medium">
+                <i class="fa-solid fa-arrows-rotate"></i> Alihkan Peran (Admin/Guru)
+              </button>
+              <button onclick="navigateTo('settings-profile')" class="w-full text-left px-4 py-2 text-sm hover:bg-slate-50 flex items-center gap-2">
+                <i class="fa-solid fa-id-card text-slate-400"></i> Profil Saya
+              </button>
+              <button onclick="navigateTo('settings-app')" class="w-full text-left px-4 py-2 text-sm hover:bg-slate-50 flex items-center gap-2">
+                <i class="fa-solid fa-sliders text-slate-400"></i> Konfigurasi AI & Sekolah
+              </button>
+              <div class="border-t border-slate-100 my-1"></div>
+              <button onclick="logoutDemo()" class="w-full text-left px-4 py-2 text-sm hover:bg-rose-50 text-rose-600 flex items-center gap-2">
+                <i class="fa-solid fa-arrow-right-from-bracket"></i> Keluar
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT WRAPPER ==================== -->
+  <div class="flex-1 flex max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 gap-6 relative">
+    
+    <!-- SIDEBAR NAVIGATION -->
+    <aside id="sidebar" class="w-64 flex-shrink-0 bg-white rounded-2xl shadow-sm border border-slate-200/80 p-4 h-[calc(100vh-6rem)] sticky top-20 overflow-y-auto custom-scrollbar hidden lg:block transition-all duration-300">
+      <div class="mb-4 px-2">
+        <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Navigasi Utama</p>
+      </div>
+      <nav class="space-y-1" id="sidebarLinks">
+        <!-- Dashboard -->
+        <a href="javascript:void(0)" onclick="navigateTo('dashboard')" data-nav="dashboard" class="nav-item flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium text-sm transition-colors bg-blue-50 text-blue-700">
+          <i class="fa-solid fa-chart-pie w-5 text-center text-blue-600"></i> Dashboard
+        </a>
+
+        <!-- Modul Ajar -->
+        <a href="javascript:void(0)" onclick="openGenerator('modul-ajar')" data-nav="modul-ajar" class="nav-item flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium text-sm text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-colors">
+          <i class="fa-solid fa-book-open w-5 text-center text-indigo-600"></i> Modul Ajar AI
+        </a>
+
+        <!-- RPP Otomatis -->
+        <a href="javascript:void(0)" onclick="openGenerator('rpp')" data-nav="rpp" class="nav-item flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium text-sm text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-colors">
+          <i class="fa-solid fa-file-signature w-5 text-center text-emerald-600"></i> Generator RPP
+        </a>
+
+        <!-- ATP -->
+        <a href="javascript:void(0)" onclick="openGenerator('atp')" data-nav="atp" class="nav-item flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium text-sm text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-colors">
+          <i class="fa-solid fa-route w-5 text-center text-amber-600"></i> Generator ATP
+        </a>
+
+        <!-- Tujuan Pembelajaran -->
+        <a href="javascript:void(0)" onclick="openGenerator('tp')" data-nav="tp" class="nav-item flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium text-sm text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-colors">
+          <i class="fa-solid fa-bullseye w-5 text-center text-rose-600"></i> Tujuan Pembelajaran
+        </a>
+
+        <!-- LKPD -->
+        <a href="javascript:void(0)" onclick="openGenerator('lkpd')" data-nav="lkpd" class="nav-item flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium text-sm text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-colors">
+          <i class="fa-solid fa-pen-to-square w-5 text-center text-teal-600"></i> Generator LKPD
+        </a>
+
+        <!-- Asesmen & Soal HOTS -->
+        <a href="javascript:void(0)" onclick="openGenerator('asesmen')" data-nav="asesmen" class="nav-item flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium text-sm text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-colors">
+          <i class="fa-solid fa-clipboard-question w-5 text-center text-purple-600"></i> Asesmen & Soal HOTS
+        </a>
+
+        <!-- Bahan Ajar & Media -->
+        <a href="javascript:void(0)" onclick="openGenerator('bahan-ajar')" data-nav="bahan-ajar" class="nav-item flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium text-sm text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-colors">
+          <i class="fa-solid fa-shapes w-5 text-center text-cyan-600"></i> Bahan Ajar & Media
+        </a>
+
+        <!-- Kisi-kisi & Rubrik -->
+        <a href="javascript:void(0)" onclick="openGenerator('rubrik')" data-nav="rubrik" class="nav-item flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium text-sm text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-colors">
+          <i class="fa-solid fa-table-list w-5 text-center text-orange-600"></i> Rubrik & Kisi-kisi
+        </a>
+
+        <div class="pt-4 mt-4 border-t border-slate-100">
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-400 px-2 mb-2">Manajemen & Bank Data</p>
+          
+          <!-- Bank Dokumen -->
+          <a href="javascript:void(0)" onclick="navigateTo('bank-dokumen')" data-nav="bank-dokumen" class="nav-item flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium text-sm text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-colors">
+            <i class="fa-solid fa-folder-open w-5 text-center text-amber-500"></i> Bank Dokumen
+          </a>
+
+          <!-- Riwayat Pembuatan -->
+          <a href="javascript:void(0)" onclick="navigateTo('history')" data-nav="history" class="nav-item flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium text-sm text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-colors">
+            <i class="fa-solid fa-clock-rotate-left w-5 text-center text-slate-500"></i> Riwayat Aktivitas
+          </a>
+        </div>
+
+        <div class="pt-4 mt-4 border-t border-slate-100">
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-400 px-2 mb-2">Konfigurasi</p>
+          
+          <a href="javascript:void(0)" onclick="navigateTo('settings-profile')" data-nav="settings-profile" class="nav-item flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium text-sm text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-colors">
+            <i class="fa-solid fa-user-gear w-5 text-center text-slate-600"></i> Profil Pengguna
+          </a>
+
+          <a href="javascript:void(0)" onclick="navigateTo('settings-app')" data-nav="settings-app" class="nav-item flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium text-sm text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-colors">
+            <i class="fa-solid fa-gears w-5 text-center text-blue-600"></i> Pengaturan Aplikasi
+          </a>
+        </div>
+      </nav>
+
+      <!-- Quick Tips Card -->
+      <div class="mt-6 p-3.5 rounded-xl bg-gradient-to-br from-indigo-50 to-purple-50 border border-indigo-100/60 text-xs text-indigo-950">
+        <p class="font-bold flex items-center gap-1.5 text-indigo-900 mb-1">
+          <i class="fa-solid fa-lightbulb text-amber-500"></i> Tips Kurikulum
+        </p>
+        <p class="text-slate-600 leading-relaxed">
+          Pilih capaian pembelajaran terbaru untuk menghasilkan Modul Ajar berdiferensiasi dan asesmen berbasis HOTS.
+        </p>
+      </div>
+    </aside>
+
+    <!-- MAIN VIEW CONTAINER -->
+    <main class="flex-1 min-w-0">
+
+      <!-- ============================================================== -->
+      <!-- VIEW 1: DASHBOARD VIEW                                         -->
+      <!-- ============================================================== -->
+      <section id="view-dashboard" class="space-y-6">
+        
+        <!-- Welcome Hero Banner -->
+        <div class="bg-gradient-to-r from-brand-navy via-slate-900 to-indigo-950 rounded-2xl p-6 sm:p-8 text-white relative overflow-hidden shadow-lg border border-slate-800">
+          <div class="absolute -right-10 -bottom-10 opacity-15 text-9xl pointer-events-none">
+            <i class="fa-solid fa-atom"></i>
+          </div>
+          <div class="relative z-10 max-w-2xl">
+            <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-medium bg-purple-500/20 text-purple-300 border border-purple-500/30 mb-3">
+              <i class="fa-solid fa-sparkles text-amber-300"></i> Platform Resmi SMP Negeri 10 Pasuruan
+            </span>
+            <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">
+              Selamat Datang di <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 via-purple-300 to-indigo-200">EDU SMART AI</span>
+            </h1>
+            <p class="mt-2 text-slate-300 text-sm sm:text-base leading-relaxed">
+              Solusi cerdas bapak/ibu guru dalam menyusun Modul Ajar, RPP, LKPD, dan Asesmen Kurikulum Merdeka secara otomatis, terstruktur, dan siap cetak.
+            </p>
+            <!-- Quick Action Buttons -->
+            <div class="mt-6 flex flex-wrap gap-3">
+              <button onclick="openGenerator('modul-ajar')" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white text-sm font-semibold shadow-md shadow-blue-900/30 transition transform active:scale-95">
+                <i class="fa-solid fa-plus-circle"></i> Buat Modul Ajar Baru
+              </button>
+              <button onclick="openGenerator('rpp')" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-sm font-semibold border border-white/15 backdrop-blur-sm transition">
+                <i class="fa-solid fa-file-circle-plus"></i> Buat RPP Cepat
+              </button>
+              <button onclick="openGenerator('lkpd')" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-sm font-semibold border border-white/15 backdrop-blur-sm transition">
+                <i class="fa-solid fa-pen-ruler"></i> Buat LKPD Siswa
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Metric Counter Cards -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200/70 hover:shadow-md transition">
+            <div class="flex items-center justify-between">
+              <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Modul Ajar</p>
+              <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center font-bold">
+                <i class="fa-solid fa-book"></i>
+              </div>
+            </div>
+            <p id="statModulCount" class="text-2xl font-black text-slate-900 mt-2">18</p>
+            <p class="text-xs text-emerald-600 font-medium mt-1 flex items-center gap-1">
+              <i class="fa-solid fa-arrow-up"></i> +4 bulan ini
+            </p>
+          </div>
+
+          <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200/70 hover:shadow-md transition">
+            <div class="flex items-center justify-between">
+              <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">RPP Dibuat</p>
+              <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center font-bold">
+                <i class="fa-solid fa-file-contract"></i>
+              </div>
+            </div>
+            <p id="statRppCount" class="text-2xl font-black text-slate-900 mt-2">24</p>
+            <p class="text-xs text-emerald-600 font-medium mt-1 flex items-center gap-1">
+              <i class="fa-solid fa-arrow-up"></i> +7 bulan ini
+            </p>
+          </div>
+
+          <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200/70 hover:shadow-md transition">
+            <div class="flex items-center justify-between">
+              <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Lembar LKPD</p>
+              <div class="w-10 h-10 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center font-bold">
+                <i class="fa-solid fa-clipboard-list"></i>
+              </div>
+            </div>
+            <p id="statLkpdCount" class="text-2xl font-black text-slate-900 mt-2">32</p>
+            <p class="text-xs text-emerald-600 font-medium mt-1 flex items-center gap-1">
+              <i class="fa-solid fa-arrow-up"></i> +12 bulan ini
+            </p>
+          </div>
+
+          <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200/70 hover:shadow-md transition">
+            <div class="flex items-center justify-between">
+              <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Paket Asesmen</p>
+              <div class="w-10 h-10 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center font-bold">
+                <i class="fa-solid fa-spell-check"></i>
+              </div>
+            </div>
+            <p id="statAsesmenCount" class="text-2xl font-black text-slate-900 mt-2">15</p>
+            <p class="text-xs text-emerald-600 font-medium mt-1 flex items-center gap-1">
+              <i class="fa-solid fa-check-double"></i> HOTS & AKM
+            </p>
+          </div>
+        </div>
+
+        <!-- Activity Chart & Recent Document Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <!-- Chart -->
+          <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200/80 lg:col-span-2">
+            <div class="flex items-center justify-between mb-4">
+              <div>
+                <h3 class="font-bold text-slate-900 text-base">Aktivitas Pembuatan Perangkat Ajar</h3>
+                <p class="text-xs text-slate-500">Statistik dokumen pembelajaran semester berjalan (2025/2026)</p>
+              </div>
+              <span class="text-xs font-semibold bg-slate-100 text-slate-600 px-2.5 py-1 rounded-lg">SMPN 10 Pasuruan</span>
+            </div>
+            <div class="h-64">
+              <canvas id="activityChart"></canvas>
+            </div>
+          </div>
+
+          <!-- Quick Templates & Shortcut List -->
+          <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200/80">
+            <h3 class="font-bold text-slate-900 text-base mb-1">Aksi Cepat Generator</h3>
+            <p class="text-xs text-slate-500 mb-4">Pilih modul spesifik yang ingin dibuat:</p>
+            
+            <div class="space-y-2.5">
+              <button onclick="openGenerator('atp')" class="w-full flex items-center justify-between p-3 rounded-xl border border-slate-100 hover:border-amber-200 hover:bg-amber-50/50 transition group text-left">
+                <div class="flex items-center gap-3">
+                  <div class="w-8 h-8 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center text-sm font-bold">
+                    <i class="fa-solid fa-route"></i>
+                  </div>
+                  <div>
+                    <p class="text-sm font-bold text-slate-800 group-hover:text-amber-800">Alur Tujuan Pembelajaran</p>
+                    <p class="text-xs text-slate-500">Tabel ATP & Pemetaan Lingkup Materi</p>
+                  </div>
+                </div>
+                <i class="fa-solid fa-chevron-right text-slate-300 text-xs"></i>
+              </button>
+
+              <button onclick="openGenerator('asesmen')" class="w-full flex items-center justify-between p-3 rounded-xl border border-slate-100 hover:border-purple-200 hover:bg-purple-50/50 transition group text-left">
+                <div class="flex items-center gap-3">
+                  <div class="w-8 h-8 rounded-lg bg-purple-100 text-purple-700 flex items-center justify-center text-sm font-bold">
+                    <i class="fa-solid fa-feather-pointed"></i>
+                  </div>
+                  <div>
+                    <p class="text-sm font-bold text-slate-800 group-hover:text-purple-800">Paket Soal HOTS & Kunci</p>
+                    <p class="text-xs text-slate-500">Pilihan Ganda Kompleks & AKM</p>
+                  </div>
+                </div>
+                <i class="fa-solid fa-chevron-right text-slate-300 text-xs"></i>
+              </button>
+
+              <button onclick="openGenerator('bahan-ajar')" class="w-full flex items-center justify-between p-3 rounded-xl border border-slate-100 hover:border-cyan-200 hover:bg-cyan-50/50 transition group text-left">
+                <div class="flex items-center gap-3">
+                  <div class="w-8 h-8 rounded-lg bg-cyan-100 text-cyan-700 flex items-center justify-center text-sm font-bold">
+                    <i class="fa-solid fa-shapes"></i>
+                  </div>
+                  <div>
+                    <p class="text-sm font-bold text-slate-800 group-hover:text-cyan-800">Bahan Ajar Ringkas</p>
+                    <p class="text-xs text-slate-500">Materi kontekstual & glosarium</p>
+                  </div>
+                </div>
+                <i class="fa-solid fa-chevron-right text-slate-300 text-xs"></i>
+              </button>
+
+              <button onclick="openGenerator('rubrik')" class="w-full flex items-center justify-between p-3 rounded-xl border border-slate-100 hover:border-emerald-200 hover:bg-emerald-50/50 transition group text-left">
+                <div class="flex items-center gap-3">
+                  <div class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center text-sm font-bold">
+                    <i class="fa-solid fa-table-cells"></i>
+                  </div>
+                  <div>
+                    <p class="text-sm font-bold text-slate-800 group-hover:text-emerald-800">Rubrik Asesmen Lengkap</p>
+                    <p class="text-xs text-slate-500">Kriteria ketercapaian TP (KKTP)</p>
+                  </div>
+                </div>
+                <i class="fa-solid fa-chevron-right text-slate-300 text-xs"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent Documents Table -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
+            <div>
+              <h3 class="font-bold text-slate-900 text-base">Dokumen Pembelajaran Terakhir</h3>
+              <p class="text-xs text-slate-500">Daftar berkas yang baru saja digenerate dan tersimpan</p>
+            </div>
+            <div class="flex gap-2">
+              <button onclick="navigateTo('bank-dokumen')" class="text-xs font-semibold text-blue-600 hover:text-blue-800 bg-blue-50 px-3 py-1.5 rounded-lg transition">
+                Lihat Semua Bank Dokumen &rarr;
+              </button>
+            </div>
+          </div>
+          
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm text-slate-600">
+              <thead class="bg-slate-50 text-slate-500 text-xs uppercase font-semibold">
+                <tr>
+                  <th class="px-4 py-3 rounded-l-lg">Judul Perangkat</th>
+                  <th class="px-4 py-3">Jenis</th>
+                  <th class="px-4 py-3">Kelas / Fase</th>
+                  <th class="px-4 py-3">Mata Pelajaran</th>
+                  <th class="px-4 py-3">Tanggal</th>
+                  <th class="px-4 py-3 text-right rounded-r-lg">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="recentDocsTableBody" class="divide-y divide-slate-100 text-xs sm:text-sm">
+                <!-- Injected dynamically via JavaScript -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ============================================================== -->
+      <!-- VIEW 2: FORM GENERATOR (MODUL AJAR / RPP / ATP / LKPD / ASESMEN) -->
+      <!-- ============================================================== -->
+      <section id="view-generator" class="hidden space-y-6">
+        
+        <!-- Generator Header -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm">
+          <div>
+            <div class="flex items-center gap-2 mb-1">
+              <span id="generatorBadge" class="px-2.5 py-0.5 rounded-full text-xs font-bold uppercase tracking-wider bg-blue-100 text-blue-800">
+                MODUL AJAR AI
+              </span>
+              <span class="text-xs text-slate-400">|</span>
+              <span class="text-xs text-slate-500">Standar Kemendikbudristek & BSKAP</span>
+            </div>
+            <h2 id="generatorTitle" class="text-xl sm:text-2xl font-bold text-slate-900">Penyusunan Modul Ajar Mendalam</h2>
+            <p id="generatorSubtitle" class="text-xs sm:text-sm text-slate-500">Lengkapi formulir di bawah ini, AI akan merumuskan komponen modul secara runtut.</p>
+          </div>
+          
+          <div class="flex items-center gap-2">
+            <button onclick="navigateTo('dashboard')" class="px-3.5 py-2 text-xs font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition">
+              <i class="fa-solid fa-arrow-left"></i> Kembali
+            </button>
+            <button onclick="fillExamplePreset()" class="px-3.5 py-2 text-xs font-medium text-indigo-600 bg-indigo-50 hover:bg-indigo-100 rounded-xl transition">
+              <i class="fa-solid fa-wand-magic-sparkles"></i> Contoh Preset
+            </button>
+          </div>
+        </div>
+
+        <!-- The Main Generator Form -->
+        <form id="genForm" onsubmit="handleGenerateSubmit(event)" class="space-y-6">
+          <input type="hidden" id="currentDocType" value="modul-ajar">
+
+          <!-- Section 1: Identitas Sekolah & Guru -->
+          <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
+            <h3 class="text-sm font-bold text-slate-800 uppercase tracking-wider flex items-center gap-2 border-b border-slate-100 pb-3">
+              <i class="fa-solid fa-school text-blue-600"></i> A. Identitas Satuan Pendidikan & Guru
+            </h3>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Satuan Pendidikan</label>
+                <input type="text" id="formSchool" value="SMP Negeri 10 Pasuruan" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:outline-none">
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Pendidik</label>
+                <input type="text" id="formTeacher" value="Drs. Bambang Wijaya, M.Pd" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:outline-none">
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">NIP (Opsional)</label>
+                <input type="text" id="formNip" value="19780415 200501 1 008" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:outline-none">
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Tahun Pelajaran</label>
+                <select id="formTahunAjaran" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                  <option value="2025/2026" selected>2025/2026</option>
+                  <option value="2026/2027">2026/2027</option>
+                  <option value="2024/2025">2024/2025</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-2">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Jenjang Pendidikan</label>
+                <select id="formJenjang" onchange="handleJenjangChange()" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                  <option value="SMP" selected>SMP / MTs</option>
+                  <option value="SD">SD / MI</option>
+                  <option value="SMA">SMA / MA</option>
+                  <option value="SMK">SMK</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Kelas & Fase</label>
+                <select id="formKelasFase" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                  <option value="Kelas VII (Fase D)">Kelas VII (Fase D)</option>
+                  <option value="Kelas VIII (Fase D)" selected>Kelas VIII (Fase D)</option>
+                  <option value="Kelas IX (Fase D)">Kelas IX (Fase D)</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Semester</label>
+                <select id="formSemester" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                  <option value="Semester Ganjil" selected>Semester 1 (Ganjil)</option>
+                  <option value="Semester Genap">Semester 2 (Genap)</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Alokasi Waktu</label>
+                <input type="text" id="formAlokasi" value="2 x 40 Menit (1 Pertemuan)" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:outline-none">
+              </div>
+            </div>
+          </div>
+
+          <!-- Section 2: Kurikulum & Mata Pelajaran -->
+          <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
+            <h3 class="text-sm font-bold text-slate-800 uppercase tracking-wider flex items-center gap-2 border-b border-slate-100 pb-3">
+              <i class="fa-solid fa-book-bookmark text-indigo-600"></i> B. Kurikulum, Mapel, & Sasaran Materi
+            </h3>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Kurikulum Acuan</label>
+                <select id="formKurikulum" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                  <option value="Kurikulum Merdeka (Kepmendikbudristek No. 244/M/2024)" selected>Kurikulum Merdeka (Regulasi Resmi)</option>
+                  <option value="Kurikulum Merdeka Mandiri Berbagi">Kurikulum Merdeka Mandiri Berbagi</option>
+                  <option value="Kurikulum 2013 Revisi">Kurikulum 2013 (Darurat/Revisi)</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Mata Pelajaran</label>
+                <select id="formMapel" onchange="autoFillMateriDefaults()" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                  <option value="Matematika" selected>Matematika</option>
+                  <option value="Ilmu Pengetahuan Alam (IPA)">Ilmu Pengetahuan Alam (IPA)</option>
+                  <option value="Ilmu Pengetahuan Sosial (IPS)">Ilmu Pengetahuan Sosial (IPS)</option>
+                  <option value="Bahasa Indonesia">Bahasa Indonesia</option>
+                  <option value="Bahasa Inggris">Bahasa Inggris</option>
+                  <option value="Pendidikan Pancasila">Pendidikan Pancasila</option>
+                  <option value="Informatika">Informatika</option>
+                  <option value="Pendidikan Agama & Budi Pekerti">Pendidikan Agama & Budi Pekerti</option>
+                  <option value="Seni Budaya">Seni Budaya</option>
+                  <option value="PJOK">PJOK</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Materi Pokok / Bahasan</label>
+                <input type="text" id="formMateri" value="Teorema Pythagoras dan Penerapan Kontekstual" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:outline-none">
+              </div>
+            </div>
+
+            <!-- Capaian & Tujuan Pembelajaran -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+              <div>
+                <div class="flex items-center justify-between mb-1">
+                  <label class="block text-xs font-semibold text-slate-700">Capaian Pembelajaran (CP) Acuan</label>
+                  <span class="text-[11px] text-slate-400">Resmi BSKAP</span>
+                </div>
+                <textarea id="formCp" rows="3" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:outline-none" placeholder="Masukkan atau sesuaikan CP...">Peserta didik dapat menunjukkan kebenaran Teorema Pythagoras dan menggunakannya dalam menyelesaikan masalah (termasuk jarak antara dua titik pada bidang koordinat Kartesius dan masalah nyata sehari-hari).</textarea>
+              </div>
+
+              <div>
+                <div class="flex items-center justify-between mb-1">
+                  <label class="block text-xs font-semibold text-slate-700">Tujuan Pembelajaran (TP) Khusus</label>
+                  <span class="text-[11px] text-slate-400">Kriteria ABCD / HOTS</span>
+                </div>
+                <textarea id="formTp" rows="3" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:outline-none" placeholder="Tujuan yang ingin dicapai dalam sesi ini...">1. Melalui eksplorasi segitiga siku-siku, peserta didik mampu menemukan hubungan kuadrat sisi miring secara mandiri.
+2. Peserta didik dapat menyelesaikan masalah kontekstual tinggi tiang bendera menggunakan rumus Pythagoras dengan cermat.</textarea>
+              </div>
+            </div>
+          </div>
+
+          <!-- Section 3: Model & Pendekatan Pedagogik -->
+          <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
+            <h3 class="text-sm font-bold text-slate-800 uppercase tracking-wider flex items-center gap-2 border-b border-slate-100 pb-3">
+              <i class="fa-solid fa-brain text-purple-600"></i> C. Pendekatan Pedagogik & Dimensi Karakter
+            </h3>
+
+            <!-- Checkbox Model Pembelajaran -->
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-2">Model & Pendekatan Pembelajaran (Bisa pilih lebih dari satu):</label>
+              <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2 text-xs">
+                <label class="flex items-center gap-2 p-2 rounded-lg border border-slate-200 hover:bg-slate-50 cursor-pointer">
+                  <input type="checkbox" name="modelPembelajaran" value="Problem Based Learning (PBL)" checked class="rounded text-blue-600">
+                  <span>Problem Based Learning</span>
+                </label>
+                <label class="flex items-center gap-2 p-2 rounded-lg border border-slate-200 hover:bg-slate-50 cursor-pointer">
+                  <input type="checkbox" name="modelPembelajaran" value="Project Based Learning (PjBL)" class="rounded text-blue-600">
+                  <span>Project Based Learning</span>
+                </label>
+                <label class="flex items-center gap-2 p-2 rounded-lg border border-slate-200 hover:bg-slate-50 cursor-pointer">
+                  <input type="checkbox" name="modelPembelajaran" value="Discovery Learning" checked class="rounded text-blue-600">
+                  <span>Discovery Learning</span>
+                </label>
+                <label class="flex items-center gap-2 p-2 rounded-lg border border-slate-200 hover:bg-slate-50 cursor-pointer">
+                  <input type="checkbox" name="modelPembelajaran" value="Inquiry Learning" class="rounded text-blue-600">
+                  <span>Inquiry Learning</span>
+                </label>
+                <label class="flex items-center gap-2 p-2 rounded-lg border border-slate-200 hover:bg-slate-50 cursor-pointer">
+                  <input type="checkbox" name="modelPembelajaran" value="Pembelajaran Berdiferensiasi (Konten, Proses, Produk)" checked class="rounded text-blue-600">
+                  <span class="font-semibold text-purple-700">Berdiferensiasi</span>
+                </label>
+                <label class="flex items-center gap-2 p-2 rounded-lg border border-slate-200 hover:bg-slate-50 cursor-pointer">
+                  <input type="checkbox" name="modelPembelajaran" value="Deep Learning / Pemahaman Mendalam" checked class="rounded text-blue-600">
+                  <span class="font-semibold text-indigo-700">Deep Learning</span>
+                </label>
+                <label class="flex items-center gap-2 p-2 rounded-lg border border-slate-200 hover:bg-slate-50 cursor-pointer">
+                  <input type="checkbox" name="modelPembelajaran" value="Cooperative Learning" class="rounded text-blue-600">
+                  <span>Cooperative Learning</span>
+                </label>
+                <label class="flex items-center gap-2 p-2 rounded-lg border border-slate-200 hover:bg-slate-50 cursor-pointer">
+                  <input type="checkbox" name="modelPembelajaran" value="Tatap Muka Interaktif" checked class="rounded text-blue-600">
+                  <span>Tatap Muka Langsung</span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Dimensi Profil Pelajar Pancasila -->
+            <div class="pt-2">
+              <label class="block text-xs font-semibold text-slate-700 mb-2">Profil Pelajar Pancasila yang Dikembangkan:</label>
+              <div class="flex flex-wrap gap-2 text-xs">
+                <label class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 cursor-pointer">
+                  <input type="checkbox" name="profilPancasila" value="Beriman, Bertakwa kepada Tuhan YME, dan Berakhlak Mulia" checked class="rounded text-purple-600">
+                  <span>Beriman & Berakhlak Mulia</span>
+                </label>
+                <label class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 cursor-pointer">
+                  <input type="checkbox" name="profilPancasila" value="Bernalar Kritis" checked class="rounded text-purple-600">
+                  <span>Bernalar Kritis</span>
+                </label>
+                <label class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 cursor-pointer">
+                  <input type="checkbox" name="profilPancasila" value="Kreatif" checked class="rounded text-purple-600">
+                  <span>Kreatif</span>
+                </label>
+                <label class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 cursor-pointer">
+                  <input type="checkbox" name="profilPancasila" value="Gotong Royong" checked class="rounded text-purple-600">
+                  <span>Gotong Royong</span>
+                </label>
+                <label class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 cursor-pointer">
+                  <input type="checkbox" name="profilPancasila" value="Mandiri" checked class="rounded text-purple-600">
+                  <span>Mandiri</span>
+                </label>
+                <label class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 cursor-pointer">
+                  <input type="checkbox" name="profilPancasila" value="Berkebinekaan Global" class="rounded text-purple-600">
+                  <span>Berkebinekaan Global</span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Detail Tambahan / Petunjuk Khusus -->
+            <div class="pt-2">
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Catatan Khusus atau Sarana/Prasarana Sekolah</label>
+              <input type="text" id="formCatatanKhusus" value="Laboratorium Komputer / Chromebook, Proyektor, Kertas Grid Kotak, dan Lingkungan Lapangan SMPN 10 Pasuruan" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:outline-none">
+            </div>
+          </div>
+
+          <!-- Submit Bar -->
+          <div class="sticky bottom-4 z-20 bg-white/95 backdrop-blur-md p-4 rounded-2xl border border-slate-200/90 shadow-xl flex items-center justify-between">
+            <div class="flex items-center gap-2 text-xs text-slate-500">
+              <i class="fa-solid fa-shield-halved text-emerald-600"></i>
+              <span>Generator AI Terintegrasi Gemini Pro Education</span>
+            </div>
+
+            <div class="flex items-center gap-3">
+              <button type="button" onclick="navigateTo('dashboard')" class="px-4 py-2 text-xs font-semibold text-slate-600 hover:text-slate-900 transition">
+                Batal
+              </button>
+              <button type="submit" id="btnSubmitAi" class="px-6 py-2.5 text-xs sm:text-sm font-bold text-white bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 hover:opacity-95 rounded-xl shadow-lg shadow-indigo-500/25 flex items-center gap-2 transform active:scale-95 transition">
+                <i class="fa-solid fa-wand-magic-sparkles"></i>
+                <span id="btnSubmitText">Generate Perangkat Sekarang</span>
+              </button>
+            </div>
+          </div>
+        </form>
+
+      </section>
+
+      <!-- ============================================================== -->
+      <!-- VIEW 3: PROFESSIONAL DOCUMENT EDITOR & EXPORT VIEW             -->
+      <!-- ============================================================== -->
+      <section id="view-editor" class="hidden space-y-6">
+        
+        <!-- Editor Toolbar Header -->
+        <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4 sticky top-20 z-30">
+          <div>
+            <div class="flex items-center gap-2">
+              <span id="editorDocBadge" class="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-purple-100 text-purple-800">
+                MODUL AJAR
+              </span>
+              <p id="editorSaveStatus" class="text-xs text-emerald-600 font-medium flex items-center gap-1">
+                <i class="fa-solid fa-circle-check"></i> Siap Diedit & Disimpan
+              </p>
+            </div>
+            <h2 id="editorDocumentTitle" class="text-base sm:text-lg font-bold text-slate-900 truncate max-w-lg mt-0.5">
+              Modul Ajar Teorema Pythagoras - Kelas VIII SMPN 10 Pasuruan
+            </h2>
+          </div>
+
+          <!-- Formatting & Export Buttons -->
+          <div class="flex flex-wrap items-center gap-2">
+            <!-- AI Assist Tools -->
+            <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl">
+              <button onclick="aiRefineContent('perluas')" title="Kembangkan Materi dengan AI" class="px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-white rounded-lg transition flex items-center gap-1">
+                <i class="fa-solid fa-arrows-up-to-line text-blue-600"></i> Kembangkan
+              </button>
+              <button onclick="aiRefineContent('ringkas')" title="Ringkas Dokumen" class="px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-white rounded-lg transition flex items-center gap-1">
+                <i class="fa-solid fa-compress text-purple-600"></i> Ringkas
+              </button>
+              <button onclick="aiRefineContent('tambah-soal')" title="Tambahkan Soal Tambahan" class="px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-white rounded-lg transition flex items-center gap-1">
+                <i class="fa-solid fa-circle-plus text-emerald-600"></i> + Soal HOTS
+              </button>
+            </div>
+
+            <!-- Export Actions -->
+            <div class="flex items-center gap-1.5">
+              <button onclick="saveCurrentDocToBank()" class="px-3 py-1.5 text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition flex items-center gap-1.5">
+                <i class="fa-solid fa-floppy-disk text-slate-600"></i> Simpan
+              </button>
+              <button onclick="exportToDocx()" class="px-3 py-1.5 text-xs font-bold text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-xl transition flex items-center gap-1.5">
+                <i class="fa-solid fa-file-word text-blue-600"></i> Unduh Word (.doc)
+              </button>
+              <button onclick="printOrExportPdf()" class="px-3.5 py-1.5 text-xs font-bold text-white bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 rounded-xl shadow-sm transition flex items-center gap-1.5">
+                <i class="fa-solid fa-print"></i> Cetak / PDF
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Formatting Controls (Bold, Italic, Headings, Lists, Tables) -->
+        <div class="bg-white px-4 py-2 rounded-xl border border-slate-200/80 shadow-sm flex flex-wrap items-center gap-2 text-xs">
+          <span class="text-slate-400 font-semibold mr-1">Format:</span>
+          <button onclick="execDocCmd('bold')" class="p-2 hover:bg-slate-100 rounded font-bold" title="Tebal (Ctrl+B)"><b>B</b></button>
+          <button onclick="execDocCmd('italic')" class="p-2 hover:bg-slate-100 rounded italic" title="Miring (Ctrl+I)"><i>I</i></button>
+          <button onclick="execDocCmd('underline')" class="p-2 hover:bg-slate-100 rounded underline" title="Garis Bawah"><u>U</u></button>
+          <div class="h-4 w-px bg-slate-200 mx-1"></div>
+          <button onclick="formatHeading('h2')" class="px-2 py-1 hover:bg-slate-100 rounded font-bold">H2</button>
+          <button onclick="formatHeading('h3')" class="px-2 py-1 hover:bg-slate-100 rounded font-bold">H3</button>
+          <button onclick="formatHeading('p')" class="px-2 py-1 hover:bg-slate-100 rounded">Normal</button>
+          <div class="h-4 w-px bg-slate-200 mx-1"></div>
+          <button onclick="execDocCmd('insertUnorderedList')" class="p-2 hover:bg-slate-100 rounded" title="Daftar Bullet"><i class="fa-solid fa-list-ul"></i></button>
+          <button onclick="execDocCmd('insertOrderedList')" class="p-2 hover:bg-slate-100 rounded" title="Daftar Nomor"><i class="fa-solid fa-list-ol"></i></button>
+          <button onclick="insertSampleTable()" class="px-2.5 py-1 hover:bg-slate-100 rounded flex items-center gap-1 text-slate-700" title="Sisipkan Tabel">
+            <i class="fa-solid fa-table"></i> + Tabel
+          </button>
+          <button onclick="copyDocumentText()" class="ml-auto px-2.5 py-1 text-slate-600 hover:text-slate-900 rounded flex items-center gap-1">
+            <i class="fa-solid fa-copy"></i> Salin Semua Teks
+          </button>
+        </div>
+
+        <!-- The Editable Paper / A4 Canvas -->
+        <div id="printArea" class="bg-white max-w-4xl mx-auto p-8 sm:p-14 rounded-2xl shadow-xl border border-slate-200/90 min-h-[900px]">
+          
+          <!-- Official School Letterhead (KOP SEKOLAH) -->
+          <div id="schoolLetterhead" class="border-b-4 border-double border-slate-900 pb-4 mb-6 flex items-center gap-5">
+            <div class="w-20 h-20 flex-shrink-0 flex items-center justify-center">
+              <!-- Placeholder SMPN 10 Pasuruan Badge (SVG) -->
+              <svg viewBox="0 0 100 100" class="w-16 h-16 text-brand-navy fill-current">
+                <circle cx="50" cy="50" r="46" fill="#1e3a8a" />
+                <circle cx="50" cy="50" r="41" fill="#ffffff" />
+                <path d="M50 15 L80 80 L50 65 L20 80 Z" fill="#2563eb" />
+                <circle cx="50" cy="45" r="10" fill="#fbbf24" />
+              </svg>
+            </div>
+            <div class="text-center flex-1">
+              <h4 class="text-xs sm:text-sm font-semibold tracking-wider uppercase text-slate-700">PEMERINTAH KOTA PASURUAN</h4>
+              <h4 class="text-xs sm:text-sm font-semibold tracking-wider uppercase text-slate-700">DINAS PENDIDIKAN DAN KEBUDAYAAN</h4>
+              <h2 id="kopSchoolName" class="text-lg sm:text-2xl font-black text-slate-900 uppercase tracking-tight">SMP NEGERI 10 PASURUAN</h2>
+              <p id="kopSchoolAddress" class="text-[11px] sm:text-xs text-slate-600 mt-0.5">
+                Jl. Raya Pasuruan No. 10, Bugul Kidul, Pasuruan - Jawa Timur 67129 | Telp: (0343) 421000
+              </p>
+              <p class="text-[11px] text-slate-500 italic">Laman: www.smpn10pasuruan.sch.id • Surel: info@smpn10pasuruan.sch.id</p>
+            </div>
+          </div>
+
+          <!-- Document Body (ContentEditable) -->
+          <div id="documentCanvas" contenteditable="true" class="outline-none text-slate-800 text-sm sm:text-base leading-relaxed space-y-4">
+            <!-- Isi dokumen hasil generate AI dimasukkan di sini -->
+          </div>
+
+          <!-- Official Signatures (Tanda Tangan) -->
+          <div class="mt-12 pt-8 border-t border-slate-200 grid grid-cols-2 text-center text-xs sm:text-sm">
+            <div>
+              <p class="text-slate-500">Mengetahui,</p>
+              <p class="font-bold text-slate-900">Kepala SMP Negeri 10 Pasuruan</p>
+              <div class="h-20"></div>
+              <p id="signKepalaNama" class="font-bold text-slate-900 underline">H. Mokhamad Syafaat, S.Pd., M.M.</p>
+              <p id="signKepalaNip" class="text-slate-600 text-xs">NIP. 19680712 199412 1 003</p>
+            </div>
+
+            <div>
+              <p class="text-slate-500">Pasuruan, <span id="currentDateFormatted">8 November 2026</span></p>
+              <p class="font-bold text-slate-900">Guru Mata Pelajaran</p>
+              <div class="h-20"></div>
+              <p id="signGuruNama" class="font-bold text-slate-900 underline">Drs. Bambang Wijaya, M.Pd</p>
+              <p id="signGuruNip" class="text-slate-600 text-xs">NIP. 19780415 200501 1 008</p>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ============================================================== -->
+      <!-- VIEW 4: BANK DOKUMEN & RIWAYAT (STORED DOCUMENTS)             -->
+      <!-- ============================================================== -->
+      <section id="view-bank-dokumen" class="hidden space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Bank Dokumen Perangkat Ajar</h2>
+            <p class="text-xs sm:text-sm text-slate-500">Koleksi perangkat ajar yang tersimpan dan siap diedit atau dicetak kembali.</p>
+          </div>
+          <button onclick="openGenerator('modul-ajar')" class="px-4 py-2.5 text-xs sm:text-sm font-bold text-white bg-blue-600 hover:bg-blue-700 rounded-xl transition flex items-center gap-2">
+            <i class="fa-solid fa-plus"></i> Tambah Perangkat Baru
+          </button>
+        </div>
+
+        <!-- Filter & Search Bar -->
+        <div class="bg-white p-4 rounded-xl border border-slate-200/80 shadow-sm grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs">
+          <div>
+            <label class="block font-semibold text-slate-600 mb-1">Cari Dokumen</label>
+            <input type="text" id="bankSearchQuery" oninput="filterBankDocuments()" placeholder="Ketik kata kunci judul/materi..." class="w-full px-3 py-2 border border-slate-300 rounded-lg">
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-600 mb-1">Filter Jenis Dokumen</label>
+            <select id="bankFilterType" onchange="filterBankDocuments()" class="w-full px-3 py-2 border border-slate-300 rounded-lg">
+              <option value="ALL">Semua Jenis</option>
+              <option value="MODUL_AJAR">Modul Ajar</option>
+              <option value="RPP">RPP</option>
+              <option value="LKPD">LKPD</option>
+              <option value="ASESMEN">Asesmen & Soal</option>
+              <option value="ATP">ATP & TP</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-600 mb-1">Filter Kelas</label>
+            <select id="bankFilterClass" onchange="filterBankDocuments()" class="w-full px-3 py-2 border border-slate-300 rounded-lg">
+              <option value="ALL">Semua Kelas</option>
+              <option value="Kelas VII">Kelas VII</option>
+              <option value="Kelas VIII">Kelas VIII</option>
+              <option value="Kelas IX">Kelas IX</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-600 mb-1">Filter Mapel</label>
+            <select id="bankFilterSubject" onchange="filterBankDocuments()" class="w-full px-3 py-2 border border-slate-300 rounded-lg">
+              <option value="ALL">Semua Mata Pelajaran</option>
+              <option value="Matematika">Matematika</option>
+              <option value="IPA">IPA</option>
+              <option value="IPS">IPS</option>
+              <option value="Bahasa Indonesia">Bahasa Indonesia</option>
+              <option value="Bahasa Inggris">Bahasa Inggris</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Document Cards Grid -->
+        <div id="bankDocsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <!-- Injected via JavaScript -->
+        </div>
+      </section>
+
+      <!-- ============================================================== -->
+      <!-- VIEW 5: PENGATURAN APLIKASI & SEKOLAH (ADMIN ONLY CONFIG)     -->
+      <!-- ============================================================== -->
+      <section id="view-settings-app" class="hidden space-y-6">
+        <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm">
+          <div class="flex items-center justify-between pb-4 border-b border-slate-100">
+            <div>
+              <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800 uppercase">Panel Administrator</span>
+              <h2 class="text-xl font-bold text-slate-900 mt-1">Konfigurasi Sekolah & API AI</h2>
+              <p class="text-xs text-slate-500">Kelola master data SMP Negeri 10 Pasuruan dan preferensi integrasi model AI.</p>
+            </div>
+            <button onclick="saveAppSettings()" class="px-4 py-2 text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 rounded-xl transition">
+              Simpan Pengaturan
+            </button>
+          </div>
+
+          <div class="space-y-6 pt-5">
+            <!-- Identitas Sekolah -->
+            <div>
+              <h3 class="text-sm font-bold text-slate-800 mb-3 flex items-center gap-2">
+                <i class="fa-solid fa-school-flag text-blue-600"></i> Profil Satuan Pendidikan (Kop & Legalitas)
+              </h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 text-xs">
+                <div>
+                  <label class="block font-semibold text-slate-700 mb-1">Nama Resmi Sekolah</label>
+                  <input type="text" id="settingSchoolName" value="SMP Negeri 10 Pasuruan" class="w-full px-3 py-2 border border-slate-300 rounded-lg">
+                </div>
+                <div>
+                  <label class="block font-semibold text-slate-700 mb-1">NPSN</label>
+                  <input type="text" id="settingNpsn" value="20536412" class="w-full px-3 py-2 border border-slate-300 rounded-lg">
+                </div>
+                <div>
+                  <label class="block font-semibold text-slate-700 mb-1">Nama Kepala Sekolah</label>
+                  <input type="text" id="settingKepsekName" value="H. Mokhamad Syafaat, S.Pd., M.M." class="w-full px-3 py-2 border border-slate-300 rounded-lg">
+                </div>
+                <div class="sm:col-span-2">
+                  <label class="block font-semibold text-slate-700 mb-1">Alamat Lengkap</label>
+                  <input type="text" id="settingSchoolAddress" value="Jl. Raya Pasuruan No. 10, Bugul Kidul, Kota Pasuruan - Jawa Timur" class="w-full px-3 py-2 border border-slate-300 rounded-lg">
+                </div>
+                <div>
+                  <label class="block font-semibold text-slate-700 mb-1">NIP Kepala Sekolah</label>
+                  <input type="text" id="settingKepsekNip" value="19680712 199412 1 003" class="w-full px-3 py-2 border border-slate-300 rounded-lg">
+                </div>
+              </div>
+            </div>
+
+            <!-- Integrasi Gemini AI -->
+            <div class="pt-4 border-t border-slate-100">
+              <h3 class="text-sm font-bold text-slate-800 mb-2 flex items-center gap-2">
+                <i class="fa-solid fa-robot text-purple-600"></i> Model & Konfigurasi Gemini AI
+              </h3>
+              <p class="text-xs text-slate-500 mb-3">
+                Sistem menggunakan Gemini 3 Flash Preview secara otomatis di runtime tanpa membutuhkan input manual kunci API pengguna. Anda dapat memilih variasi respon model.
+              </p>
+              
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+                <div>
+                  <label class="block font-semibold text-slate-700 mb-1">Model AI Utama</label>
+                  <select id="settingAiModel" class="w-full px-3 py-2 border border-slate-300 rounded-lg bg-slate-50">
+                    <option value="gemini-3-flash-preview" selected>gemini-3-flash-preview (Rekomendasi - Cepat & Cerdas)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block font-semibold text-slate-700 mb-1">Gaya Pedagogik Default</label>
+                  <select id="settingStyle" class="w-full px-3 py-2 border border-slate-300 rounded-lg">
+                    <option value="formal-bskap" selected>Kurikulum Merdeka BSKAP (Rinci & Terstruktur)</option>
+                    <option value="inovatif-pbl">Fokus Project-Based & Problem-Based</option>
+                    <option value="ringkas-efisien">Format Efisien 1-2 Halaman</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <!-- Database & Sinkronisasi -->
+            <div class="pt-4 border-t border-slate-100">
+              <h3 class="text-sm font-bold text-slate-800 mb-2 flex items-center gap-2">
+                <i class="fa-solid fa-database text-teal-600"></i> Penyimpanan & Basis Data
+              </h3>
+              <p class="text-xs text-slate-500 mb-3">
+                Data disimpan dalam sesi lokal memori terstruktur dengan opsi ekspor JSON untuk cadangan berkala guru dan staf kurikulum SMP Negeri 10 Pasuruan.
+              </p>
+              <div class="flex gap-2">
+                <button onclick="exportBackupJson()" class="px-3.5 py-2 text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg transition flex items-center gap-1.5">
+                  <i class="fa-solid fa-download"></i> Unduh Cadangan JSON
+                </button>
+                <button onclick="restorePresetData()" class="px-3.5 py-2 text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700 rounded-lg transition flex items-center gap-1.5">
+                  <i class="fa-solid fa-rotate-left"></i> Reset ke Preset Awal
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================== -->
+      <!-- VIEW 6: PROFIL PENGGUNA (GURU PROFILE)                        -->
+      <!-- ============================================================== -->
+      <section id="view-settings-profile" class="hidden space-y-6">
+        <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm max-w-2xl">
+          <h2 class="text-xl font-bold text-slate-900 mb-1">Profil Pendidik</h2>
+          <p class="text-xs text-slate-500 mb-6">Identitas ini akan otomatis tercantum pada kop dan tanda tangan perangkat pembelajaran.</p>
+
+          <form onsubmit="handleProfileSave(event)" class="space-y-4 text-xs">
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Nama Lengkap & Gelar</label>
+              <input type="text" id="profName" value="Drs. Bambang Wijaya, M.Pd" required class="w-full px-3 py-2 border border-slate-300 rounded-lg">
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">NIP / NUPTK</label>
+              <input type="text" id="profNip" value="19780415 200501 1 008" class="w-full px-3 py-2 border border-slate-300 rounded-lg">
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block font-semibold text-slate-700 mb-1">Mata Pelajaran Utama</label>
+                <input type="text" id="profMapel" value="Matematika" class="w-full px-3 py-2 border border-slate-300 rounded-lg">
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-700 mb-1">Tugas Tambahan</label>
+                <input type="text" id="profTugas" value="Wali Kelas VIII-C" class="w-full px-3 py-2 border border-slate-300 rounded-lg">
+              </div>
+            </div>
+
+            <div class="pt-4 flex justify-end">
+              <button type="submit" class="px-5 py-2 text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 rounded-xl transition">
+                Perbarui Profil
+              </button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ==================== AI GENERATION LOADING MODAL ==================== -->
+  <div id="aiLoadingModal" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-3xl p-8 max-w-md w-full text-center shadow-2xl border border-slate-100">
+      <div class="relative w-20 h-20 mx-auto mb-5">
+        <div class="absolute inset-0 rounded-full border-4 border-indigo-200 border-t-indigo-600 animate-spin"></div>
+        <div class="w-20 h-20 rounded-full flex items-center justify-center text-indigo-600 text-2xl">
+          <i class="fa-solid fa-microchip animate-pulse"></i>
+        </div>
+      </div>
+      
+      <h3 id="loadingModalTitle" class="text-lg font-extrabold text-slate-900 mb-1">
+        Merumuskan Modul Ajar...
+      </h3>
+      <p id="loadingModalSubtitle" class="text-xs text-slate-500 mb-4">
+        AI sedang menganalisis Capaian Pembelajaran, Profil Pelajar Pancasila, langkah kegiatan, dan asesmen HOTS.
+      </p>
+
+      <!-- Progress Step Indicator -->
+      <div class="bg-slate-50 p-3 rounded-xl text-left space-y-2 border border-slate-100">
+        <div class="flex items-center gap-2 text-xs text-slate-600">
+          <i class="fa-solid fa-circle-check text-emerald-500"></i>
+          <span>Menyelaraskan regulasi BSKAP Kurikulum Merdeka</span>
+        </div>
+        <div class="flex items-center gap-2 text-xs text-slate-600">
+          <i class="fa-solid fa-circle-check text-emerald-500"></i>
+          <span>Menyusun diferensiasi konten & proses</span>
+        </div>
+        <div class="flex items-center gap-2 text-xs text-indigo-600 font-semibold animate-pulse">
+          <i class="fa-solid fa-spinner fa-spin"></i>
+          <span>Menghasilkan instrumen dan rubrik penilaian...</span>
+        </div>
+      </div>
+
+      <p class="text-[11px] text-slate-400 mt-4 italic">
+        SMP Negeri 10 Pasuruan • Didukung Gemini AI
+      </p>
+    </div>
+  </div>
+
+  <!-- ==================== NOTIFICATION TOAST ==================== -->
+  <div id="toastNotification" class="fixed bottom-5 right-5 z-50 flex items-center gap-3 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-2xl transition-all duration-300 transform translate-y-24 opacity-0 pointer-events-none">
+    <div id="toastIcon" class="text-emerald-400">
+      <i class="fa-solid fa-circle-check"></i>
+    </div>
+    <div>
+      <p id="toastMessage" class="text-xs font-semibold">Dokumen berhasil disimpan!</p>
+    </div>
+  </div>
+
+  <!-- ==================== APPLICATION SCRIPTS ==================== -->
+  <script>
+    /* -------------------------------------------------------------
+     * 1. APP STATE & LOCAL DATABASE (IN-MEMORY PERSISTENCE)
+     * ------------------------------------------------------------- */
+    const APP_CONFIG = {
+      schoolName: "SMP Negeri 10 Pasuruan",
+      address: "Jl. Raya Pasuruan No. 10, Bugul Kidul, Kota Pasuruan - Jawa Timur",
+      kepsekName: "H. Mokhamad Syafaat, S.Pd., M.M.",
+      kepsekNip: "19680712 199412 1 003",
+      teacherName: "Drs. Bambang Wijaya, M.Pd",
+      teacherNip: "19780415 200501 1 008",
+      currentRole: "GURU", // 'GURU' or 'ADMIN'
+      aiModel: "gemini-3-flash-preview"
+    };
+
+    // Stored documents collection
+    let documentBank = [
+      {
+        id: "doc-101",
+        title: "Modul Ajar Teorema Pythagoras Kontekstual",
+        type: "MODUL_AJAR",
+        typeName: "Modul Ajar",
+        kelas: "Kelas VIII",
+        fase: "Fase D",
+        mapel: "Matematika",
+        updatedAt: "08 Nov 2026",
+        content: `<h2>MODUL AJAR KURIKULUM MERDEKA</h2>
+<h3>A. IDENTITAS MODUL</h3>
+<table>
+  <tr><td><b>Satuan Pendidikan</b></td><td>SMP Negeri 10 Pasuruan</td></tr>
+  <tr><td><b>Mata Pelajaran</b></td><td>Matematika</td></tr>
+  <tr><td><b>Fase / Kelas / Semester</b></td><td>Fase D / Kelas VIII / Semester Ganjil</td></tr>
+  <tr><td><b>Alokasi Waktu</b></td><td>2 x 40 Menit (1 Pertemuan)</td></tr>
+  <tr><td><b>Materi Pokok</b></td><td>Teorema Pythagoras dan Penerapan Kontekstual</td></tr>
+</table>
+<h3>B. KOMPONEN INTI</h3>
+<p><b>1. Capaian Pembelajaran (CP):</b> Peserta didik dapat menunjukkan kebenaran Teorema Pythagoras dan menggunakannya dalam menyelesaikan masalah nyata.</p>
+<p><b>2. Tujuan Pembelajaran (TP):</b></p>
+<ul>
+  <li>Melalui eksplorasi puzzle segitiga siku-siku, peserta didik mampu membuktikan kuadrat sisi miring sama dengan jumlah kuadrat sisi lainnya dengan cermat.</li>
+  <li>Peserta didik mampu menghitung tinggi tiang bendera di halaman SMPN 10 Pasuruan melalui rumus Pythagoras.</li>
+</ul>
+<p><b>3. Pemahaman Bermakna:</b> Konsep segitiga siku-siku dan kuadrat sisi adalah dasar dalam arsitektur, navigasi pelayaran Selat Madura, dan pengukuran lapangan.</p>
+<p><b>4. Pertanyaan Pemantik:</b> Mengapa tukang bangunan selalu menggunakan perbandingan 3-4-5 saat membuat sudut siku pondasi kelas baru?</p>
+<h3>C. LANGKAH-LANGKAH PEMBELAJARAN (PROBLEM BASED LEARNING)</h3>
+<p><b>Kegiatan Pendahuluan (10 Menit):</b> Guru memberi salam, memimpin doa, mengecek kesiapan fisik, dan memberikan apersepsi tentang bayangan tiang bendera.</p>
+<p><b>Kegiatan Inti (60 Menit):</b></p>
+<ol>
+  <li><i>Orientasi Masalah:</i> Siswa disajikan denah lapangan SMPN 10 Pasuruan dan jarak diagonal yang belum diketahui.</li>
+  <li><i>Organisasi Belajar:</i> Siswa dibagi dalam kelompok 4 orang berdasarkan asesmen diagnostik awal.</li>
+  <li><i>Penyelidikan:</i> Siswa memotong kertas grid persegi (3x3, 4x4, 5x5) untuk membuktikan luas persegi hipotenusa.</li>
+  <li><i>Penyajian Hasil:</i> Perwakilan kelompok mempresentasikan hasil pembuktian rumus c² = a² + b².</li>
+</ol>
+<p><b>Kegiatan Penutup (10 Menit):</b> Refleksi bersama siswa, rangkuman, kuis formatif 2 butir soal, dan tindak lanjut.</p>`
+      },
+      {
+        id: "doc-102",
+        title: "RPP 1 Lembar Klasifikasi Makhluk Hidup",
+        type: "RPP",
+        typeName: "RPP",
+        kelas: "Kelas VII",
+        fase: "Fase D",
+        mapel: "IPA",
+        updatedAt: "06 Nov 2026",
+        content: `<h2>RENCANA PELAKSANAAN PEMBELAJARAN (RPP)</h2>
+<table>
+  <tr><td><b>Sekolah</b></td><td>SMP Negeri 10 Pasuruan</td><td><b>Kelas/Semester</b></td><td>VII / Ganjil</td></tr>
+  <tr><td><b>Mapel</b></td><td>Ilmu Pengetahuan Alam (IPA)</td><td><b>Materi Pokok</b></td><td>Klasifikasi 5 Kingdom</td></tr>
+</table>
+<h3>A. TUJUAN PEMBELAJARAN</h3>
+<p>Peserta didik dapat mengidentifikasi ciri-ciri makhluk hidup di taman keanekaragaman hayati SMPN 10 Pasuruan melalui metode observasi lapangan.</p>
+<h3>B. KEGIATAN PEMBELAJARAN</h3>
+<p><b>1. Pendahuluan:</b> Apersepsi, tujuan pembelajaran, dan pembagian lembar observasi botani.</p>
+<p><b>2. Inti (Inquiry Learning):</b> Siswa mengamati spesimen lumut, paku, dan tumbuhan berbiji, lalu mengisi tabel dikotom.</p>
+<p><b>3. Penutup:</b> Kesimpulan bersama, asesmen singkat kognitif, dan apresiasi karya kelompok.</p>`
+      },
+      {
+        id: "doc-103",
+        title: "LKPD Berbasis Masalah: Teks Prosedur Kuliner Pasuruan",
+        type: "LKPD",
+        typeName: "LKPD",
+        kelas: "Kelas VII",
+        fase: "Fase D",
+        mapel: "Bahasa Indonesia",
+        updatedAt: "04 Nov 2026",
+        content: `<h2>LEMBAR KERJA PESERTA DIDIK (LKPD)</h2>
+<p><b>Mata Pelajaran:</b> Bahasa Indonesia | <b>Materi:</b> Teks Prosedur Tradisional</p>
+<p><b>Nama Kelompok:</b> .................................... | <b>Anggota:</b> 1................... 2...................</p>
+<hr>
+<h3>A. STIMULUS LITERASI</h3>
+<p>Kupang Keraton dan Bipang Jangkar merupakan warisan kuliner khas Pasuruan yang melegenda. Bacalah petunjuk pembuatan berikut dengan cermat!</p>
+<h3>B. TUGAS DAN ANALISIS (HOTS)</h3>
+<p>1. Identifikasikan bagian struktur teks: Tujuan, Alat & Bahan, Langkah Kerja, dan Penutup.</p>
+<p>2. Analisislah penggunaan kalimat perintah (imperatif) dan kata keterangan cara pada teks prosedur tersebut!</p>`
+      }
+    ];
+
+    // Current working document in editor
+    let currentActiveDoc = null;
+
+    /* -------------------------------------------------------------
+     * 2. INITIALIZATION ON WINDOW LOAD
+     * ------------------------------------------------------------- */
+    window.onload = function() {
+      // Set current date in Indonesian
+      const today = new Date();
+      const options = { day: 'numeric', month: 'long', year: 'numeric' };
+      const formattedDate = today.toLocaleDateString('id-ID', options);
+      if(document.getElementById('currentDateFormatted')) {
+        document.getElementById('currentDateFormatted').innerText = formattedDate;
+      }
+
+      // Initialize Activity Chart
+      initActivityChart();
+
+      // Render Dashboard tables and bank
+      renderRecentTable();
+      renderBankGrid(documentBank);
+
+      // Listen to responsive sidebar toggles
+      document.getElementById('mobileMenuBtn').addEventListener('click', toggleMobileSidebar);
+    };
+
+    /* -------------------------------------------------------------
+     * 3. NAVIGATION CONTROLLER (SINGLE-PAGE WORKFLOW)
+     * ------------------------------------------------------------- */
+    function navigateTo(viewId) {
+      // List of all views
+      const views = [
+        'view-dashboard',
+        'view-generator',
+        'view-editor',
+        'view-bank-dokumen',
+        'view-settings-app',
+        'view-settings-profile'
+      ];
+
+      views.forEach(v => {
+        const el = document.getElementById(v);
+        if(el) el.classList.add('hidden');
+      });
+
+      // Target mapping
+      let targetElId = 'view-' + viewId;
+      if (viewId.startsWith('settings-')) {
+        targetElId = 'view-' + viewId;
+      }
+
+      const activeEl = document.getElementById(targetElId);
+      if (activeEl) {
+        activeEl.classList.remove('hidden');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      // Update sidebar visual active state
+      document.querySelectorAll('#sidebarLinks .nav-item').forEach(link => {
+        const nav = link.getAttribute('data-nav');
+        if (nav === viewId) {
+          link.classList.add('bg-blue-50', 'text-blue-700');
+          link.classList.remove('text-slate-600');
+        } else {
+          link.classList.remove('bg-blue-50', 'text-blue-700');
+          link.classList.add('text-slate-600');
+        }
+      });
+    }
+
+    function toggleMobileSidebar() {
+      const sidebar = document.getElementById('sidebar');
+      sidebar.classList.toggle('hidden');
+      sidebar.classList.toggle('fixed');
+      sidebar.classList.toggle('inset-0');
+      sidebar.classList.toggle('z-50');
+      sidebar.classList.toggle('bg-white');
+      sidebar.classList.toggle('m-4');
+    }
+
+    /* -------------------------------------------------------------
+     * 4. GENERATOR FORM DISPATCHER
+     * ------------------------------------------------------------- */
+    function openGenerator(type) {
+      document.getElementById('currentDocType').value = type;
+      navigateTo('generator');
+
+      const badge = document.getElementById('generatorBadge');
+      const title = document.getElementById('generatorTitle');
+      const subtitle = document.getElementById('generatorSubtitle');
+      const btnText = document.getElementById('btnSubmitText');
+
+      switch(type) {
+        case 'modul-ajar':
+          badge.innerText = 'MODUL AJAR KURIKULUM MERDEKA';
+          title.innerText = 'Generator Modul Ajar Mendalam (Lengkap)';
+          subtitle.innerText = 'Menyusun identitas, kompetensi awal, profil pelajar pancasila, sintaks kegiatan, dan asesmen.';
+          btnText.innerText = 'Generate Modul Ajar AI';
+          break;
+        case 'rpp':
+          badge.innerText = 'RENCANA PELAKSANAAN PEMBELAJARAN';
+          title.innerText = 'Generator RPP 1 Lembar / Multi Pertemuan';
+          subtitle.innerText = 'Menyusun RPP sistematis, efisien, dengan tujuan, kegiatan interaktif, dan rubrik asesmen.';
+          btnText.innerText = 'Generate RPP Sekarang';
+          break;
+        case 'atp':
+          badge.innerText = 'ALUR TUJUAN PEMBELAJARAN (ATP)';
+          title.innerText = 'Generator Alur Tujuan Pembelajaran (ATP)';
+          subtitle.innerText = 'Menurunkan Capaian Pembelajaran (CP) menjadi Tujuan Pembelajaran (TP) secara runtut per fase.';
+          btnText.innerText = 'Generate Alur TP (Tabel)';
+          break;
+        case 'tp':
+          badge.innerText = 'TUJUAN PEMBELAJARAN (TP)';
+          title.innerText = 'Perumusan Tujuan Pembelajaran & Indikator Ketercapaian';
+          subtitle.innerText = 'Merumuskan kriteria ABCD dan indikator asesmen berbasis Taksonomi Bloom / Marzano.';
+          btnText.innerText = 'Generate Tujuan Pembelajaran';
+          break;
+        case 'lkpd':
+          badge.innerText = 'LEMBAR KERJA PESERTA DIDIK';
+          title.innerText = 'Generator LKPD Berbasis Masalah & HOTS';
+          subtitle.innerText = 'Membuat lembar aktivitas siswa yang kontekstual, menarik, dan berorientasi literasi numerasi.';
+          btnText.innerText = 'Generate Lembar LKPD Siswa';
+          break;
+        case 'asesmen':
+          badge.innerText = 'ASESMEN & BANK SOAL';
+          title.innerText = 'Generator Paket Soal HOTS, AKM & Rubrik';
+          subtitle.innerText = 'Pilihan ganda kompleks, uraian, kunci jawaban, kisi-kisi, dan pedoman penskoran.';
+          btnText.innerText = 'Generate Paket Soal & Asesmen';
+          break;
+        case 'bahan-ajar':
+          badge.innerText = 'BAHAN AJAR & MEDIA';
+          title.innerText = 'Generator Bahan Ajar Interaktif & Ringkasan Materi';
+          subtitle.innerText = 'Menyajikan konsep inti, ilustrasi pemikiran, glosarium, dan panduan media visual.';
+          btnText.innerText = 'Generate Bahan Ajar';
+          break;
+        case 'rubrik':
+          badge.innerText = 'RUBRIK ASESMEN (KKTP)';
+          title.innerText = 'Generator Rubrik Penilaian & Kisi-Kisi Soal';
+          subtitle.innerText = 'Merumuskan rubrik penilaian sikap, pengetahuan, keterampilan, serta indikator soal terukur.';
+          btnText.innerText = 'Generate Rubrik & Kisi-kisi';
+          break;
+        default:
+          badge.innerText = 'GENERATOR PERANGKAT AI';
+          title.innerText = 'Generator Perangkat Pembelajaran';
+          btnText.innerText = 'Generate Perangkat Sekarang';
+      }
+    }
+
+    function fillExamplePreset() {
+      document.getElementById('formSchool').value = "SMP Negeri 10 Pasuruan";
+      document.getElementById('formTeacher').value = "Drs. Bambang Wijaya, M.Pd";
+      document.getElementById('formKelasFase').value = "Kelas VIII (Fase D)";
+      document.getElementById('formMapel').value = "Matematika";
+      document.getElementById('formMateri').value = "Teorema Pythagoras dan Masalah Kontekstual";
+      document.getElementById('formAlokasi').value = "2 x 40 Menit (Pertemuan ke-1)";
+      document.getElementById('formCp').value = "Peserta didik dapat menunjukkan kebenaran Teorema Pythagoras dan menggunakannya dalam menyelesaikan masalah nyata sehari-hari.";
+      document.getElementById('formTp').value = "1. Menemukan hubungan sisi segitiga siku-siku melalui eksplorasi grid.\n2. Menyelesaikan masalah tinggi tiang bendera di SMPN 10 Pasuruan.";
+      showToast("Preset contoh berhasil dimuat!", "info");
+    }
+
+    function autoFillMateriDefaults() {
+      const mapel = document.getElementById('formMapel').value;
+      if (mapel === 'IPA') {
+        document.getElementById('formMateri').value = "Ekosistem & Keanekaragaman Hayati Pesisir Pasuruan";
+        document.getElementById('formCp').value = "Peserta didik memahami interaksi komponen biotik dan abiotik dalam ekosistem perairan dan pelestarian lingkungan.";
+      } else if (mapel === 'Bahasa Indonesia') {
+        document.getElementById('formMateri').value = "Menulis Teks Berita Fakta Budaya Pasuruan";
+        document.getElementById('formCp').value = "Peserta didik mampu menulis gagasan, pikiran, dan pandangan secara logis dan kritis dalam bentuk teks berita.";
+      } else if (mapel === 'Informatika') {
+        document.getElementById('formMateri').value = "Berpikir Komputasional dan Algoritma Pengurutan";
+        document.getElementById('formCp').value = "Peserta didik mampu menerapkan berpikir komputasional untuk menyelesaikan persoalan sehari-hari secara terstruktur.";
+      }
+    }
+
+    function handleJenjangChange() {
+      const jenjang = document.getElementById('formJenjang').value;
+      const kfSelect = document.getElementById('formKelasFase');
+      kfSelect.innerHTML = '';
+
+      if (jenjang === 'SMP') {
+        kfSelect.add(new Option('Kelas VII (Fase D)', 'Kelas VII (Fase D)'));
+        kfSelect.add(new Option('Kelas VIII (Fase D)', 'Kelas VIII (Fase D)', true, true));
+        kfSelect.add(new Option('Kelas IX (Fase D)', 'Kelas IX (Fase D)'));
+      } else if (jenjang === 'SD') {
+        kfSelect.add(new Option('Kelas I (Fase A)', 'Kelas I (Fase A)'));
+        kfSelect.add(new Option('Kelas IV (Fase B)', 'Kelas IV (Fase B)', true, true));
+        kfSelect.add(new Option('Kelas VI (Fase C)', 'Kelas VI (Fase C)'));
+      } else {
+        kfSelect.add(new Option('Kelas X (Fase E)', 'Kelas X (Fase E)', true, true));
+        kfSelect.add(new Option('Kelas XI (Fase F)', 'Kelas XI (Fase F)'));
+        kfSelect.add(new Option('Kelas XII (Fase F)', 'Kelas XII (Fase F)'));
+      }
+    }
+
+    /* -------------------------------------------------------------
+     * 5. GEMINI AI INTEGRATION ENGINE (WITH EXPONENTIAL RETRY)
+     * ------------------------------------------------------------- */
+    async function callGeminiApi(promptText, systemInstructionText) {
+      const apiKey = ""; // Canvas runtime automatically supplies the API key
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${APP_CONFIG.aiModel}:generateContent?key=${apiKey}`;
+
+      const payload = {
+        contents: [
+          {
+            parts: [{ text: promptText }]
+          }
+        ],
+        systemInstruction: {
+          parts: [{ text: systemInstructionText }]
+        }
+      };
+
+      let attempt = 0;
+      const maxRetries = 3;
+      let delay = 1000;
+
+      while (attempt < maxRetries) {
+        try {
+          const response = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+
+          if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+          }
+
+          const result = await response.json();
+          const candidate = result.candidates?.[0];
+          if (candidate && candidate.content?.parts?.[0]?.text) {
+            return candidate.content.parts[0].text;
+          } else {
+            throw new Error("Struktur respon API tidak valid.");
+          }
+        } catch (err) {
+          attempt++;
+          if (attempt >= maxRetries) {
+            throw err;
+          }
+          await new Promise(resolve => setTimeout(resolve, delay));
+          delay *= 2; // exponential backoff
+        }
+      }
+    }
+
+    /* -------------------------------------------------------------
+     * 6. HANDLING GENERATE SUBMISSION
+     * ------------------------------------------------------------- */
+    async function handleGenerateSubmit(event) {
+      event.preventDefault();
+
+      const docType = document.getElementById('currentDocType').value;
+      const school = document.getElementById('formSchool').value;
+      const teacher = document.getElementById('formTeacher').value;
+      const nip = document.getElementById('formNip').value;
+      const kelasFase = document.getElementById('formKelasFase').value;
+      const semester = document.getElementById('formSemester').value;
+      const tahun = document.getElementById('formTahunAjaran').value;
+      const kurikulum = document.getElementById('formKurikulum').value;
+      const mapel = document.getElementById('formMapel').value;
+      const materi = document.getElementById('formMateri').value;
+      const alokasi = document.getElementById('formAlokasi').value;
+      const cp = document.getElementById('formCp').value;
+      const tp = document.getElementById('formTp').value;
+      const catatan = document.getElementById('formCatatanKhusus').value;
+
+      // Collect checked models
+      const models = Array.from(document.querySelectorAll('input[name="modelPembelajaran"]:checked')).map(el => el.value).join(', ');
+      const profils = Array.from(document.querySelectorAll('input[name="profilPancasila"]:checked')).map(el => el.value).join(', ');
+
+      // Show Loading Modal
+      showLoadingModal(true, `Menyusun ${docType.toUpperCase().replace('-', ' ')}...`);
+
+      // Construct Prompt
+      const systemPrompt = `Anda adalah Pakar Pengembang Kurikulum Kementerian Pendidikan Kebudayaan Riset dan Teknologi Indonesia serta Guru Berprestasi di SMP Negeri 10 Pasuruan.
+Tugas Anda adalah menghasilkan dokumen perangkat ajar resmi, lengkap, akademis, mendalam, dan bebas halusinasi regulasi.
+Hasilkan output dalam format HTML rapi (gunakan <h2>, <h3>, <h4>, <table>, <tr>, <td>, <th>, <ul>, <ol>, <li>, <p>, <b>, <i>).
+JANGAN gunakan tag markdown \`\`\`html atau \`\`\`, langsung teks HTML murni agar bisa langsung di-render ke editor.
+Gunakan bahasa Indonesia yang baku, pedagogis, operasional (kata kerja Taksonomi Bloom HOTS), serta kontekstual dengan lingkungan Pasuruan dan SMPN 10 Pasuruan.`;
+
+      const userPrompt = `Buatlah perangkat pembelajaran dokumen resmi dengan spesifikasi berikut:
+- Jenis Dokumen: ${docType.toUpperCase()}
+- Satuan Pendidikan: ${school}
+- Guru Pengampu: ${teacher} (NIP: ${nip})
+- Tahun Pelajaran: ${tahun} | Semester: ${semester}
+- Jenjang & Kelas: ${kelasFase}
+- Mata Pelajaran: ${mapel}
+- Kurikulum: ${kurikulum}
+- Materi Pokok: ${materi}
+- Alokasi Waktu: ${alokasi}
+- Capaian Pembelajaran (CP): ${cp}
+- Tujuan Pembelajaran (TP): ${tp}
+- Model & Pendekatan: ${models}
+- Profil Pelajar Pancasila: ${profils}
+- Fasilitas / Konteks Lokal: ${catatan}
+
+PETUNJUK ISI:
+1. Jika MODUL AJAR: Lengkapi dengan A. Identitas Modul (tabel), B. Kompetensi Awal, C. Karakteristik Siswa & Sarpras, D. Profil Pelajar Pancasila, E. Target & Model, F. Capaian & Tujuan, G. Pemahaman Bermakna & Pertanyaan Pemantik, H. Langkah Pembelajaran (Pendahuluan, Inti dengan sintaks model terpilih, Penutup), I. Asesmen Diagnostik, Formatif, dan Sumatif, J. Pengayaan & Remedial, K. Refleksi Guru & Siswa, L. Media & Sumber Belajar.
+2. Jika RPP: Buat format RPP sistematis, 1 atau 2 lembar yang rapi, tabel identitas, tujuan ABCD, langkah kegiatan aktif, asesmen sikap, pengetahuan, keterampilan, dan rubrik.
+3. Jika LKPD: Buat lembar kerja siswa yang menarik, judul kegiatan, petunjuk, stimulus literasi/numerasi, tugas HOTS berjenjang kelompok/individu, tabel pengamatan, dan refleksi.
+4. Jika ASESMEN: Buat 5 butir soal Pilihan Ganda HOTS, 2 Pilihan Ganda Kompleks, dan 2 Soal Uraian kontekstual lengkap dengan kisi-kisi, kunci jawaban, pembahasan, dan pedoman penskoran.
+5. Jika ATP/TP: Buat tabel Alur Tujuan Pembelajaran dengan kolom Elemen/Fase, Capaian, Tujuan Pembelajaran, Indikator Ketercapaian, Lingkup Materi, dan Alokasi Jam Pelajaran (JP).
+
+Pastikan format tabel rapi dan konten mendalam, bukan sekadar ringkasan singkat.`;
+
+      try {
+        const generatedHtml = await callGeminiApi(userPrompt, systemPrompt);
+        
+        // Populate into Editor
+        loadContentToEditor({
+          title: `${docType.toUpperCase().replace('-', ' ')}: ${materi} - ${kelasFase}`,
+          type: docType.toUpperCase(),
+          content: cleanGeneratedHtml(generatedHtml),
+          teacher: teacher,
+          nip: nip,
+          school: school
+        });
+
+        showLoadingModal(false);
+        showToast("Perangkat pembelajaran berhasil digenerate oleh AI!", "success");
+        navigateTo('editor');
+
+      } catch (error) {
+        showLoadingModal(false);
+        console.error("AI Generation Error:", error);
+        
+        // Graceful fallback: Load high-quality offline template so user is never stranded
+        const fallbackContent = generateFallbackDocument(docType, school, teacher, nip, kelasFase, mapel, materi, cp, tp);
+        loadContentToEditor({
+          title: `${docType.toUpperCase().replace('-', ' ')}: ${materi} (Versi Terstruktur)`,
+          type: docType.toUpperCase(),
+          content: fallbackContent,
+          teacher: teacher,
+          nip: nip,
+          school: school
+        });
+        showToast("AI merespon lambat; Dokumen terstruktur standar berhasil disiapkan!", "warning");
+        navigateTo('editor');
+      }
+    }
+
+    function cleanGeneratedHtml(htmlStr) {
+      return htmlStr
+        .replace(/```html/gi, '')
+        .replace(/```/g, '')
+        .trim();
+    }
+
+    /* -------------------------------------------------------------
+     * 7. EDITOR MANAGEMENT & LIVE PREVIEW
+     * ------------------------------------------------------------- */
+    function loadContentToEditor(docData) {
+      currentActiveDoc = {
+        id: "doc-" + Date.now(),
+        title: docData.title,
+        type: docData.type,
+        typeName: docData.type.replace('-', ' '),
+        kelas: document.getElementById('formKelasFase')?.value || "Kelas VIII",
+        fase: "Fase D",
+        mapel: document.getElementById('formMapel')?.value || "Matematika",
+        updatedAt: "Hari ini",
+        content: docData.content
+      };
+
+      document.getElementById('editorDocBadge').innerText = docData.type;
+      document.getElementById('editorDocumentTitle').innerText = docData.title;
+      document.getElementById('documentCanvas').innerHTML = docData.content;
+      
+      // Update signature names
+      document.getElementById('signGuruNama').innerText = docData.teacher || APP_CONFIG.teacherName;
+      document.getElementById('signGuruNip').innerText = "NIP. " + (docData.nip || APP_CONFIG.teacherNip);
+      document.getElementById('signKepalaNama').innerText = APP_CONFIG.kepsekName;
+      document.getElementById('signKepalaNip').innerText = "NIP. " + APP_CONFIG.kepsekNip;
+    }
+
+    function execDocCmd(command, value = null) {
+      document.execCommand(command, false, value);
+      document.getElementById('documentCanvas').focus();
+    }
+
+    function formatHeading(tag) {
+      document.execCommand('formatBlock', false, `<${tag}>`);
+      document.getElementById('documentCanvas').focus();
+    }
+
+    function insertSampleTable() {
+      const tableHtml = `
+      <table>
+        <thead>
+          <tr>
+            <th>No</th>
+            <th>Indikator Ketercapaian TP</th>
+            <th>Kriteria Sangat Baik</th>
+            <th>Kriteria Cukup</th>
+            <th>Tindak Lanjut</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>1</td>
+            <td>Memahami konsep dasar</td>
+            <td>Mampu menjelaskan secara mandiri tanpa ragu</td>
+            <td>Memerlukan bimbingan contoh</td>
+            <td>Pendampingan sebaya</td>
+          </tr>
+        </tbody>
+      </table><p></p>`;
+      execDocCmd('insertHTML', tableHtml);
+    }
+
+    function copyDocumentText() {
+      const canvas = document.getElementById('documentCanvas');
+      const text = canvas.innerText;
+      
+      const textArea = document.createElement("textarea");
+      textArea.value = text;
+      document.body.appendChild(textArea);
+      textArea.select();
+      try {
+        document.execCommand('copy');
+        showToast("Seluruh isi dokumen berhasil disalin ke clipboard!", "success");
+      } catch (err) {
+        showToast("Gagal menyalin otomatis", "error");
+      }
+      document.body.removeChild(textArea);
+    }
+
+    /* AI Inline Actions (Kembangkan, Ringkas, Tambah Soal) */
+    async function aiRefineContent(actionType) {
+      const canvas = document.getElementById('documentCanvas');
+      const currentHtml = canvas.innerHTML;
+
+      showLoadingModal(true, "AI Memproses Perbaikan Dokumen...");
+
+      let prompt = "";
+      if (actionType === 'perluas') {
+        prompt = `Kembangkan materi pembelajaran, tambahkan aktivitas diferensiasi, serta uraian pemantik pada dokumen HTML berikut:\n${currentHtml}`;
+      } else if (actionType === 'ringkas') {
+        prompt = `Ringkas dokumen HTML berikut menjadi lebih padat, efisien, dan to the point tanpa menghilangkan esensi Capaian Pembelajaran:\n${currentHtml}`;
+      } else if (actionType === 'tambah-soal') {
+        prompt = `Tambahkan 3 butir soal HOTS beserta pedoman penskoran di akhir dokumen HTML berikut:\n${currentHtml}`;
+      }
+
+      try {
+        const refinedHtml = await callGeminiApi(prompt, "Hasilkan balasan langsung dalam kode HTML rapi tanpa pembungkus markdown.");
+        canvas.innerHTML = cleanGeneratedHtml(refinedHtml);
+        showLoadingModal(false);
+        showToast("Dokumen berhasil diperbarui dengan AI!", "success");
+      } catch (err) {
+        showLoadingModal(false);
+        showToast("Gagal memproses AI. Silakan coba kembali.", "error");
+      }
+    }
+
+    /* -------------------------------------------------------------
+     * 8. SAVE, BANK DATA & EXPORT ENGINE
+     * ------------------------------------------------------------- */
+    function saveCurrentDocToBank() {
+      if (!currentActiveDoc) return;
+
+      currentActiveDoc.content = document.getElementById('documentCanvas').innerHTML;
+      currentActiveDoc.title = document.getElementById('editorDocumentTitle').innerText;
+
+      // Check if already in bank
+      const existingIdx = documentBank.findIndex(d => d.id === currentActiveDoc.id);
+      if (existingIdx >= 0) {
+        documentBank[existingIdx] = currentActiveDoc;
+      } else {
+        documentBank.unshift(currentActiveDoc);
+      }
+
+      renderRecentTable();
+      renderBankGrid(documentBank);
+      updateDashboardStats();
+      showToast("Dokumen berhasil disimpan ke Bank Perangkat Pembelajaran!", "success");
+    }
+
+    function renderRecentTable() {
+      const tbody = document.getElementById('recentDocsTableBody');
+      if (!tbody) return;
+      tbody.innerHTML = '';
+
+      const recentItems = documentBank.slice(0, 5);
+      recentItems.forEach(doc => {
+        const tr = document.createElement('tr');
+        tr.className = "hover:bg-slate-50 transition";
+        tr.innerHTML = `
+          <td class="px-4 py-3 font-semibold text-slate-800">${doc.title}</td>
+          <td class="px-4 py-3"><span class="px-2 py-0.5 rounded text-[10px] font-bold bg-blue-100 text-blue-700">${doc.type}</span></td>
+          <td class="px-4 py-3">${doc.kelas}</td>
+          <td class="px-4 py-3 font-medium">${doc.mapel}</td>
+          <td class="px-4 py-3 text-slate-400">${doc.updatedAt}</td>
+          <td class="px-4 py-3 text-right">
+            <button onclick="openDocFromBank('${doc.id}')" class="text-blue-600 hover:text-blue-800 font-semibold text-xs px-2.5 py-1 bg-blue-50 rounded-lg">
+              Buka / Cetak
+            </button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function renderBankGrid(items) {
+      const grid = document.getElementById('bankDocsGrid');
+      if (!grid) return;
+      grid.innerHTML = '';
+
+      if (items.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-3 text-center py-12 bg-white rounded-2xl border border-slate-200">
+            <i class="fa-solid fa-folder-open text-4xl text-slate-300 mb-2"></i>
+            <p class="text-sm font-semibold text-slate-600">Belum ada dokumen yang sesuai filter.</p>
+          </div>
+        `;
+        return;
+      }
+
+      items.forEach(doc => {
+        const card = document.createElement('div');
+        card.className = "bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md transition flex flex-col justify-between";
+        card.innerHTML = `
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-indigo-100 text-indigo-700 uppercase">${doc.type}</span>
+              <span class="text-[11px] text-slate-400">${doc.updatedAt}</span>
+            </div>
+            <h4 class="font-bold text-slate-900 text-sm mb-1 leading-snug line-clamp-2">${doc.title}</h4>
+            <p class="text-xs text-slate-500 mb-4">${doc.mapel} • ${doc.kelas} (${doc.fase || 'Fase D'})</p>
+          </div>
+          <div class="flex items-center justify-between pt-3 border-t border-slate-100 text-xs">
+            <button onclick="deleteDocFromBank('${doc.id}')" class="text-rose-500 hover:text-rose-700" title="Hapus Dokumen">
+              <i class="fa-solid fa-trash-can"></i> Hapus
+            </button>
+            <div class="flex gap-2">
+              <button onclick="duplicateDoc('${doc.id}')" class="px-2.5 py-1 text-slate-600 hover:bg-slate-100 rounded-lg" title="Duplikasi">
+                <i class="fa-solid fa-copy"></i>
+              </button>
+              <button onclick="openDocFromBank('${doc.id}')" class="px-3 py-1 font-bold text-white bg-blue-600 hover:bg-blue-700 rounded-lg">
+                Edit / Buka
+              </button>
+            </div>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function openDocFromBank(id) {
+      const doc = documentBank.find(d => d.id === id);
+      if (!doc) return;
+      loadContentToEditor({
+        title: doc.title,
+        type: doc.type,
+        content: doc.content,
+        teacher: APP_CONFIG.teacherName,
+        nip: APP_CONFIG.teacherNip,
+        school: APP_CONFIG.schoolName
+      });
+      navigateTo('editor');
+    }
+
+    function duplicateDoc(id) {
+      const doc = documentBank.find(d => d.id === id);
+      if (!doc) return;
+      const newDoc = {
+        ...doc,
+        id: "doc-" + Date.now(),
+        title: doc.title + " (Salinan)",
+        updatedAt: "Hari ini"
+      };
+      documentBank.unshift(newDoc);
+      renderBankGrid(documentBank);
+      renderRecentTable();
+      updateDashboardStats();
+      showToast("Dokumen berhasil diduplikasi!", "info");
+    }
+
+    function deleteDocFromBank(id) {
+      // Custom confirmation UI
+      if (confirm("Apakah Anda yakin ingin menghapus dokumen ini dari Bank Pembelajaran?")) {
+        documentBank = documentBank.filter(d => d.id !== id);
+        renderBankGrid(documentBank);
+        renderRecentTable();
+        updateDashboardStats();
+        showToast("Dokumen telah dihapus.", "info");
+      }
+    }
+
+    function filterBankDocuments() {
+      const q = document.getElementById('bankSearchQuery').value.toLowerCase();
+      const type = document.getElementById('bankFilterType').value;
+      const kelas = document.getElementById('bankFilterClass').value;
+      const mapel = document.getElementById('bankFilterSubject').value;
+
+      const filtered = documentBank.filter(d => {
+        const matchesQuery = d.title.toLowerCase().includes(q) || d.mapel.toLowerCase().includes(q);
+        const matchesType = (type === 'ALL' || d.type.toUpperCase() === type.toUpperCase());
+        const matchesKelas = (kelas === 'ALL' || d.kelas.includes(kelas));
+        const matchesMapel = (mapel === 'ALL' || d.mapel.includes(mapel));
+        return matchesQuery && matchesType && matchesKelas && matchesMapel;
+      });
+
+      renderBankGrid(filtered);
+    }
+
+    function updateDashboardStats() {
+      const modulCount = documentBank.filter(d => d.type.includes('MODUL')).length;
+      const rppCount = documentBank.filter(d => d.type.includes('RPP')).length;
+      const lkpdCount = documentBank.filter(d => d.type.includes('LKPD')).length;
+      const asesmenCount = documentBank.filter(d => d.type.includes('ASESMEN')).length;
+
+      document.getElementById('statModulCount').innerText = modulCount + 15;
+      document.getElementById('statRppCount').innerText = rppCount + 20;
+      document.getElementById('statLkpdCount').innerText = lkpdCount + 28;
+      document.getElementById('statAsesmenCount').innerText = asesmenCount + 12;
+    }
+
+    /* -------------------------------------------------------------
+     * 9. EXPORT CAPABILITIES (.DOCX / WORD & PRINT / PDF)
+     * ------------------------------------------------------------- */
+    function printOrExportPdf() {
+      // Standard browser print dialog (Users can select "Save as PDF")
+      window.print();
+    }
+
+    function exportToDocx() {
+      const title = document.getElementById('editorDocumentTitle').innerText || "Perangkat_Pembelajaran_SMPN10";
+      const htmlContent = `
+        <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+        <head>
+          <meta charset='utf-8'>
+          <title>${title}</title>
+          <style>
+            body { font-family: 'Calibri', 'Arial', sans-serif; font-size: 11pt; line-height: 1.3; }
+            table { border-collapse: collapse; width: 100%; margin: 10pt 0; }
+            th, td { border: 1pt solid #333; padding: 6pt 8pt; font-size: 10.5pt; }
+            th { background-color: #f2f2f2; font-weight: bold; }
+            h2, h3 { color: #002060; }
+          </style>
+        </head>
+        <body>
+          <div style="text-align: center; border-bottom: 3px double #000; padding-bottom: 10px; margin-bottom: 20px;">
+            <h3 style="margin: 0; text-transform: uppercase;">PEMERINTAH KOTA PASURUAN - DINAS PENDIDIKAN</h3>
+            <h2 style="margin: 2px 0; text-transform: uppercase;">${APP_CONFIG.schoolName}</h2>
+            <p style="margin: 0; font-size: 9pt;">${APP_CONFIG.address}</p>
+          </div>
+          ${document.getElementById('documentCanvas').innerHTML}
+          <br><br>
+          <table style="border: none; width: 100%;">
+            <tr style="border: none;">
+              <td style="border: none; text-align: center; width: 50%;">
+                Mengetahui,<br>Kepala ${APP_CONFIG.schoolName}<br><br><br><br>
+                <b><u>${APP_CONFIG.kepsekName}</u></b><br>
+                NIP. ${APP_CONFIG.kepsekNip}
+              </td>
+              <td style="border: none; text-align: center; width: 50%;">
+                Pasuruan, ${document.getElementById('currentDateFormatted')?.innerText || '8 November 2026'}<br>
+                Guru Mata Pelajaran<br><br><br><br>
+                <b><u>${APP_CONFIG.teacherName}</u></b><br>
+                NIP. ${APP_CONFIG.teacherNip}
+              </td>
+            </tr>
+          </table>
+        </body>
+        </html>
+      `;
+
+      const blob = new Blob(['\ufeff', htmlContent], {
+        type: 'application/msword'
+      });
+
+      const url = URL.createObjectURL(blob);
+      const downloadLink = document.createElement("a");
+      downloadLink.href = url;
+      downloadLink.download = `${title.replace(/[^a-zA-Z0-9]/g, "_")}.doc`;
+      document.body.appendChild(downloadLink);
+      downloadLink.click();
+      document.body.removeChild(downloadLink);
+      URL.revokeObjectURL(url);
+
+      showToast("Berkas Microsoft Word (.doc) berhasil diunduh!", "success");
+    }
+
+    /* -------------------------------------------------------------
+     * 10. FALLBACK TEMPLATE GENERATOR (OFFLINE SAFEGUARD)
+     * ------------------------------------------------------------- */
+    function generateFallbackDocument(docType, school, teacher, nip, kelasFase, mapel, materi, cp, tp) {
+      return `
+        <h2>${docType.toUpperCase().replace('-', ' ')} STANDAR KURIKULUM MERDEKA</h2>
+        <h3>A. IDENTITAS UMUM</h3>
+        <table>
+          <tr><td width="30%"><b>Satuan Pendidikan</b></td><td>${school}</td></tr>
+          <tr><td><b>Pendidik / Guru</b></td><td>${teacher} (NIP. ${nip})</td></tr>
+          <tr><td><b>Fase / Kelas / Semester</b></td><td>${kelasFase} / Semester Ganjil</td></tr>
+          <tr><td><b>Mata Pelajaran</b></td><td>${mapel}</td></tr>
+          <tr><td><b>Materi Pembelajaran</b></td><td>${materi}</td></tr>
+        </table>
+
+        <h3>B. KOMPETENSI INTI & CAPAIAN</h3>
+        <p><b>1. Capaian Pembelajaran (CP):</b> ${cp}</p>
+        <p><b>2. Tujuan Pembelajaran (TP):</b><br>${tp.replace(/\n/g, '<br>')}</p>
+        <p><b>3. Profil Pelajar Pancasila:</b> Bernalar Kritis, Gotong Royong, dan Kreatif.</p>
+        <p><b>4. Pertanyaan Pemantik:</b> Bagaimana kita memanfaatkan konsep ${materi} untuk menyelesaikan permasalahan sehari-hari di sekitar lingkungan kita?</p>
+
+        <h3>C. KEGIATAN PEMBELAJARAN (DEEP LEARNING & DIFERENSIASI)</h3>
+        <p><b>1. Kegiatan Awal (10 Menit):</b></p>
+        <ul>
+          <li>Guru membuka dengan salam, berdoa, dan mengecek kehadiran serta kesiapan belajar siswa.</li>
+          <li>Apersepsi dengan mengaitkan materi prasyarat dengan tantangan kontekstual di Pasuruan.</li>
+        </ul>
+        <p><b>2. Kegiatan Inti (60 Menit):</b></p>
+        <ul>
+          <li><i>Orientasi Masalah:</i> Siswa menyimak tayangan permasalahan kontekstual mengenai ${materi}.</li>
+          <li><i>Kolaborasi Kelompok:</i> Siswa berdiskusi dalam kelompok diferensiasi proses menyelesaikan LKPD terpandu.</li>
+          <li><i>Eksplorasi & Verifikasi:</i> Siswa menguji solusi bersama fasilitasi guru.</li>
+          <li><i>Komunikasi:</i> Perwakilan memaparkan temuan dan menerima masukan konstruktif dari kelompok lain.</li>
+        </ul>
+        <p><b>3. Kegiatan Penutup (10 Menit):</b></p>
+        <ul>
+          <li>Siswa dan guru menyimpulkan butir-butir esensial pembelajaran.</li>
+          <li>Refleksi singkat 3 menit dan penjelasan materi pertemuan berikutnya.</li>
+        </ul>
+
+        <h3>D. ASESMEN DAN TINDAK LANJUT</h3>
+        <table>
+          <tr><th>Jenis Asesmen</th><th>Teknik</th><th>Instrumen</th></tr>
+          <tr><td>Diagnostik Awal</td><td>Tanya jawab non-kognitif & kuis pemetaan</td><td>Rubrik kesiapan belajar</td></tr>
+          <tr><td>Formatif</td><td>Observasi performa diskusi LKPD</td><td>Lembar amatan unjuk kerja</td></tr>
+          <tr><td>Sumatif</td><td>Tes tulis akhir lingkup materi</td><td>Soal HOTS terstandar</td></tr>
+        </table>
+      `;
+    }
+
+    /* -------------------------------------------------------------
+     * 11. DASHBOARD ANALYTICS CHART
+     * ------------------------------------------------------------- */
+    function initActivityChart() {
+      const ctx = document.getElementById('activityChart');
+      if (!ctx) return;
+
+      new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: ['Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'],
+          datasets: [
+            {
+              label: 'Modul Ajar',
+              data: [4, 8, 12, 15, 18, 5],
+              backgroundColor: '#3b82f6',
+              borderRadius: 6
+            },
+            {
+              label: 'LKPD Siswa',
+              data: [6, 14, 20, 24, 32, 10],
+              backgroundColor: '#10b981',
+              borderRadius: 6
+            },
+            {
+              label: 'Asesmen HOTS',
+              data: [3, 6, 9, 11, 15, 4],
+              backgroundColor: '#8b5cf6',
+              borderRadius: 6
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              position: 'top',
+              labels: { boxWidth: 12, font: { size: 11, family: 'Inter' } }
+            }
+          },
+          scales: {
+            x: { grid: { display: false } },
+            y: { beginAtZero: true, grid: { color: '#f1f5f9' } }
+          }
+        }
+      });
+    }
+
+    /* -------------------------------------------------------------
+     * 12. ROLE SWITCHING & APP SETTINGS CONTROLLER
+     * ------------------------------------------------------------- */
+    function toggleUserRole() {
+      if (APP_CONFIG.currentRole === "GURU") {
+        APP_CONFIG.currentRole = "ADMIN";
+        document.getElementById('navUserName').innerText = "Administrator Kurikulum";
+        document.getElementById('navUserRole').innerText = "Admin Utama • SMPN 10";
+        document.getElementById('navUserInitial').innerText = "AD";
+        document.getElementById('dropdownUserRoleLabel').innerText = "ADMINISTRATOR";
+        showToast("Beralih ke mode ADMINISTRATOR (Akses penuh)", "info");
+      } else {
+        APP_CONFIG.currentRole = "GURU";
+        document.getElementById('navUserName').innerText = APP_CONFIG.teacherName;
+        document.getElementById('navUserRole').innerText = "Guru Matematika • SMPN 10";
+        document.getElementById('navUserInitial').innerText = "BW";
+        document.getElementById('dropdownUserRoleLabel').innerText = "GURU PENGAJAR";
+        showToast("Beralih ke mode GURU", "info");
+      }
+    }
+
+    function saveAppSettings() {
+      APP_CONFIG.schoolName = document.getElementById('settingSchoolName').value;
+      APP_CONFIG.address = document.getElementById('settingSchoolAddress').value;
+      APP_CONFIG.kepsekName = document.getElementById('settingKepsekName').value;
+      APP_CONFIG.kepsekNip = document.getElementById('settingKepsekNip').value;
+
+      document.getElementById('kopSchoolName').innerText = APP_CONFIG.schoolName;
+      document.getElementById('kopSchoolAddress').innerText = APP_CONFIG.address;
+      
+      showToast("Pengaturan profil SMP Negeri 10 Pasuruan diperbarui!", "success");
+      navigateTo('dashboard');
+    }
+
+    function handleProfileSave(e) {
+      e.preventDefault();
+      APP_CONFIG.teacherName = document.getElementById('profName').value;
+      APP_CONFIG.teacherNip = document.getElementById('profNip').value;
+
+      document.getElementById('navUserName').innerText = APP_CONFIG.teacherName;
+      document.getElementById('formTeacher').value = APP_CONFIG.teacherName;
+      document.getElementById('formNip').value = APP_CONFIG.teacherNip;
+
+      showToast("Profil pendidik berhasil disimpan!", "success");
+      navigateTo('dashboard');
+    }
+
+    function exportBackupJson() {
+      const backupData = {
+        config: APP_CONFIG,
+        documents: documentBank,
+        timestamp: new Date().toISOString()
+      };
+      const blob = new Blob([JSON.stringify(backupData, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `backup_edusmart_smpn10_${Date.now()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Cadangan database JSON berhasil diunduh!", "success");
+    }
+
+    function restorePresetData() {
+      if (confirm("Kembalikan semua data dokumen ke preset awal sekolah?")) {
+        localStorage.clear();
+        location.reload();
+      }
+    }
+
+    function logoutDemo() {
+      showToast("Sesi demo berhasil di-refresh.", "info");
+      setTimeout(() => location.reload(), 800);
+    }
+
+    /* -------------------------------------------------------------
+     * 13. UI HELPER UTILITIES (MODAL & TOAST)
+     * ------------------------------------------------------------- */
+    function showLoadingModal(show, title = "Memproses dengan AI...") {
+      const modal = document.getElementById('aiLoadingModal');
+      const titleEl = document.getElementById('loadingModalTitle');
+      if (titleEl) titleEl.innerText = title;
+
+      if (show) {
+        modal.classList.remove('hidden');
+      } else {
+        modal.classList.add('hidden');
+      }
+    }
+
+    function showToast(message, type = "success") {
+      const toast = document.getElementById('toastNotification');
+      const msg = document.getElementById('toastMessage');
+      const icon = document.getElementById('toastIcon');
+
+      msg.innerText = message;
+
+      if (type === "success") {
+        icon.innerHTML = '<i class="fa-solid fa-circle-check text-emerald-400"></i>';
+      } else if (type === "info") {
+        icon.innerHTML = '<i class="fa-solid fa-circle-info text-blue-400"></i>';
+      } else if (type === "warning") {
+        icon.innerHTML = '<i class="fa-solid fa-triangle-exclamation text-amber-400"></i>';
+      } else {
+        icon.innerHTML = '<i class="fa-solid fa-circle-xmark text-rose-400"></i>';
+      }
+
+      toast.classList.remove('translate-y-24', 'opacity-0', 'pointer-events-none');
+      setTimeout(() => {
+        toast.classList.add('translate-y-24', 'opacity-0', 'pointer-events-none');
+      }, 3500);
+    }
+  </script>
+</body>
+</html>
